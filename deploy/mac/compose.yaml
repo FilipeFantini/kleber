@@ -4,7 +4,7 @@ name: local-llm
 
 services:
   hermes:
-    image: nousresearch/hermes-agent:${HERMES_TAG:-stable}
+    image: nousresearch/hermes-agent:${HERMES_TAG:-v0.23.6}
     container_name: hermes
     command: gateway run
     restart: unless-stopped

@@ -3,10 +3,10 @@
 
 model:
   provider: custom
-  default: gemma-4-26b-a4b-it-qat-4bit   # id exposto pelo oMLX em /v1/models (confirmar na Fase 1)
+  default: gemma-4-26B-A4B-it-qat-4bit   # id em /v1/models do oMLX
   base_url: http://host.docker.internal:8000/v1
   key_env: OMLX_API_KEY
-  context_length: 131072                 # KV é barato nesse modelo; mínimo do Hermes é 64000
+  context_length: 65536                  # = max_context_window do oMLX; mínimo do Hermes é 64000
 
 # Sem fallback para cloud por padrão: Mac/oMLX fora = erro visível, nunca envio silencioso.
 fallback_providers: []
@@ -33,3 +33,10 @@ memory:
 
 skills:
   guard_agent_created: true
+
+# Allowlist explícita de toolsets (o Hermes mantém `known_*_toolsets` sozinho).
+# Fora por padrão: image_gen e tts (serviços cloud), browser e computer_use (pesados/arriscados).
+platform_toolsets:
+  cli: &tools [clarify, code_execution, connections, cronjob, delegation, file, memory,
+               session_search, skills, terminal, todo, vision, web]
+  telegram: *tools
