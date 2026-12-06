@@ -1,39 +1,35 @@
-# ADR 0001 — Deploy: Mac primeiro, VPS só com ganho medido
+# ADR 0001 — Deploy: Mac primeiro, alvo final híbrido com VPS dedicada
 
-Status: **aceito (revisar no fim da Fase 4)** · 2026-12-06
+Status: **aceito** · 2026-12-06 (revisado no mesmo dia após decisão do Filipe)
 
 ## Contexto
 
 - MacBook Air M5, 32 GB, fanless, é também o computador pessoal.
 - Hermes exige ≥ 64K de contexto, roda bem em container (`nousresearch/hermes-agent`, arm64), recomenda 1 GB mín. / 2–4 GB (2 GB mín. com browser).
-- Gateway do Telegram usa long-polling (só conexões de saída) → não precisa expor nada publicamente em nenhuma das opções.
-- VPS existente `servidor-existente` tem ~3,4 GB livres, mas é infraestrutura compartilhada.
+- Gateway do Telegram usa long-polling (só conexões de saída) → nada exposto publicamente.
+- **Objetivo declarado:** ter o agente "na palma da mão" mesmo com o Mac desligado.
+- `servidor-existente` está **fora**: se houver VPS, será uma nova, barata (~2 GB), dedicada.
 
 ## Opções
 
-**A — tudo no Mac.** Hermes (Docker) + oMLX (nativo).
-- (+) zero custo, menos superfície de ataque, dados pessoais não saem do Mac.
-- (−) com a tampa fechada o Mac dorme → Telegram e cron param.
+**A — tudo no Mac.** Hermes (Docker) + oMLX (nativo). Zero custo, mas com a tampa fechada o Mac dorme → Telegram e cron param. Não atende o objetivo.
 
 **B — Hermes na VPS, oMLX no Mac via Tailscale.**
-- (+) Telegram/cron 24/7.
-- (−) quando o Mac dorme, a VPS só tem o modelo cloud → todo pedido nesse período vira tráfego cloud (decisão de privacidade, não só técnica).
-- (−) memória, tokens OAuth (Gmail, Calendar, Codex) e histórico ficam na VPS.
-- (−) arquivos locais não ficam acessíveis sem sync/montagem extra.
-- (−) custo mensal + manutenção/patching.
+- (+) Telegram/cron 24/7; memória/skills centralizadas.
+- (−) com o Mac fora, só sobra o modelo cloud (ver ADR 0003 para a política).
+- (−) memória, tokens OAuth e histórico ficam na VPS → disco cifrado/permissões, patching.
+- (−) arquivos do Mac não ficam acessíveis sem montagem/sync extra.
 
 ## Decisão
 
-Começar em **A**, já empacotado de forma portátil (mesmo compose, dados num único diretório, oMLX acessível por URL configurável).
-
-Contratar VPS **só se**, após 2–3 semanas de uso real:
-1. a indisponibilidade com o Mac dormindo incomodar de fato (cron perdido, Telegram sem resposta), **e**
-2. o Hermes medido no container com `mem_limit: 2g` tiver pico < ~1,4 GB sem browser, **e**
-3. for aceitável que, com o Mac fora, os pedidos rodem no cloud (ou sejam recusados).
-
-Se as três valerem, a ordem é: (a) VPS ARM pequena dedicada (2–4 GB; preço de 4 GB costuma ser próximo ao de 2 GB — conferir na hora); (b) `servidor-existente` só se for aceitável misturar dados pessoais com essa infra.
+1. **Fases 1–6 no Mac (opção A)**, empacotado para migrar sem retrabalho: mesmo `compose.yaml`, dados num único diretório (`~/.local-llm/hermes`), URL do oMLX configurável, container já limitado a `mem_limit: 2g`.
+2. **Alvo final: opção B** com VPS nova e dedicada de 2 GB, contratada só após aprovação, quando:
+   - o Hermes medido no container tiver pico < ~1,4 GB sem browser (o resto é margem do SO/Docker);
+   - a política "Mac fora → cloud" do ADR 0003 estiver implementada e testada.
+3. Browser automation **não** roda na VPS de 2 GB; se for necessária, roda no Mac.
 
 ## Consequências
 
-- Mac precisa ficar acordado para o assistente responder; documentar `pmset`/ajustes de energia na Fase 4.
-- O teste "Availability fallback" passa a significar: Mac dormindo → nada responde (A) ou cloud com política explícita (B).
+- Docker Desktop no Mac é só o ambiente de desenvolvimento; na VPS roda Docker Engine nativo com o mesmo compose (o limite de memória da VM do Docker Desktop não afeta a portabilidade).
+- O oMLX precisará escutar no IP Tailscale do Mac (com API key + ACL restrita à VPS) na migração.
+- Teste "Availability fallback": Mac dormindo → VPS responde pelo cloud dentro da política, ou recusa pedidos marcados como local-only.

@@ -4,7 +4,9 @@ Status: **rascunho — fechar na Fase 5** · 2026-12-06
 
 ## Princípios
 
-1. **Local por padrão.** Gemma responde tudo que não for explicitamente escalado.
+0. **Objetivo do projeto: maximizar o uso do LLM local.** Cada ida ao cloud é exceção justificada e registrada. Métrica de sucesso: % de pedidos atendidos localmente.
+1. **Local por padrão.** Com o Mac disponível, Gemma responde tudo que não for explicitamente escalado. Antes de escalar, esgotar ajustes locais (thinking ligado, prompt/skill melhor, mais contexto).
+1b. **Mac indisponível (fase VPS):** o cloud atende para manter o agente acessível, exceto pedidos/conteúdos marcados como local-only, que são recusados ou enfileirados até o Mac voltar.
 2. **Escalonamento explícito, não silencioso.** Fallback de disponibilidade ≠ escalonamento por qualidade. Uma falha do oMLX nunca manda dados para o cloud sem a política permitir.
 3. **Sem roteador cloud** (descartada a abordagem "cloud classifica"): custa cota, latência e manda o conteúdo para fora só para decidir.
 4. **Preferir mecanismos nativos do Hermes** antes de qualquer código próprio.

@@ -1,22 +1,26 @@
 # ADR 0002 — Provedor cloud via assinatura
 
-Status: **proposto — depende de validação na Fase 3** · 2026-12-06
+Status: **aceito (validar login e cota na Fase 3)** · 2026-12-06
 
-## O que a pesquisa já eliminou ou confirmou
+## Decisão
 
-| Opção | Situação |
+**ChatGPT Plus (conta existente) via provider nativo `openai-codex` do Hermes.** A mesma conta é usada no Codex do T3 Code; a cota compartilhada (janela de 5 h + semanal) não é problema porque o uso de código é majoritariamente no Claude.
+
+O cloud é **reserva**, não o motor: o projeto existe para extrair o máximo do modelo local (ADR 0003). Se tudo fosse para o cloud, bastaria usar o ChatGPT direto.
+
+## Opções descartadas
+
+| Opção | Motivo |
 |---|---|
-| ChatGPT Go/Plus via `openai-codex` (OAuth nativo do Hermes) | **Candidato principal.** Login por device code (`hermes auth add openai-codex`), funciona headless/VPS. Precisa habilitar "device code login" nas configurações de segurança do ChatGPT. Credenciais em `HERMES_HOME/auth.json`. |
-| Claude Pro | **Inviável.** OAuth Anthropic no Hermes exige Claude Max + créditos extras; Pro não é suportado. Plugins de terceiros que contornem isso estão fora (regra de não burlar restrições). |
-| Gemini via Antigravity | Não priorizado: integração não oficial no Hermes; só reavaliar se Codex falhar. |
+| Claude Pro | OAuth Anthropic no Hermes exige Claude Max + créditos extras; Pro não suportado. Contornos não oficiais estão fora. |
+| Gemini via Antigravity | Integração não oficial; só reavaliar se o Codex falhar. |
+| ChatGPT Go | Desnecessário: Plus já existe e dá acesso aos modelos maiores. |
 
-## Pontos a validar (Fase 3)
+## A validar na Fase 3
 
-- **Cota compartilhada:** Codex local (CLI/IDE/T3 Code) e Hermes consomem a mesma janela de 5 h + limite semanal da conta. Se o Codex do T3 usa a mesma conta, o assistente compete com o uso de código.
-- **Modelos disponíveis no Go:** fontes indicam que Free/Go só recebem o modelo intermediário (Terra), Plus+ recebem os maiores. Conferir a lista real em `hermes model` com a conta.
-- Refresh de token por dias seguidos, tool calling, visão e delegação usando o provider `openai-codex`.
-- Bug conhecido: `SSL: UNEXPECTED_EOF_WHILE_READING` no device login com OpenSSL 3.5+ (workaround documentado via `OPENSSL_CONF`).
+- Device code login (habilitar nas configurações de segurança do ChatGPT) e refresh por vários dias.
+- Lista real de modelos da conta em `hermes model`.
+- Tool calling, visão e delegação via `openai-codex`.
+- Bug conhecido: `SSL: UNEXPECTED_EOF_WHILE_READING` no device login com OpenSSL 3.5+ (workaround via `OPENSSL_CONF`).
 
-## Decisão provisória
-
-Usar a assinatura ChatGPT que já existe. Não assinar/fazer upgrade nem habilitar API paga sem aprovação explícita.
+Nada de upgrade, API paga ou créditos sem aprovação explícita.

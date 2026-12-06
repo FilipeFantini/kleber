@@ -4,18 +4,23 @@ Assistente pessoal local-first: **Hermes Agent** (orquestração) + **oMLX** ser
 **Gemma 4 26B-A4B QAT 4-bit** no MacBook Air M5, com escalonamento controlado para um
 modelo cloud via assinatura (Codex OAuth) e acesso pelo iPhone via Telegram.
 
-Status: **Fase 0 — decisões e esqueleto.** Nada instalado ainda. Ver [docs/plan.md](docs/plan.md).
+Status: **Fase 1 — oMLX + Gemma no Mac.** Ver [docs/plan.md](docs/plan.md) e [docs/results/](docs/results/).
 
 ## Princípio de isolamento
 
 Tudo que for instalado tem que ser removível com poucos comandos, sem resíduo espalhado.
 
+Raiz única: **`~/.local-llm`** (700). `make nuke` remove tudo.
+
 | Componente | Onde roda | Onde fica no disco | Como remover |
 |---|---|---|---|
-| oMLX + Gemma | nativo (Metal), via Homebrew + `brew services` | `~/.omlx/` (modelos, cache SSD, settings, logs) | `make omlx-uninstall` |
-| Hermes Agent | container Docker (`deploy/mac/compose.yaml`) | `~/.local-llm/hermes/` (memória, skills, cron, config, secrets) | `make hermes-uninstall` |
-| Backups | — | `~/.local-llm/backups/` | `rm -rf ~/.local-llm` |
+| Python + oMLX | nativo (Metal); wheel oficial fixada (sha256) num venv do `uv`; LaunchAgent próprio | `~/.local-llm/runtime/`, `~/.local-llm/bin/` | `make omlx-uninstall` |
+| Modelo + cache KV em SSD + settings | — | `~/.local-llm/omlx/` (`--base-path`) | `rm -rf ~/.local-llm/omlx` |
+| Hermes Agent | container Docker (`deploy/mac/compose.yaml`) | `~/.local-llm/hermes/` (memória, skills, cron, config, segredos) | `make hermes-uninstall` |
+| Segredos locais | — | `~/.local-llm/omlx.key`, `hermes/.env`, `hermes/auth.json` (600) | — |
 | Este repo | — | templates e scripts, **sem segredos nem dados** | — |
+
+Fora da raiz, só: `~/Library/LaunchAgents/com.local-llm.omlx.plist` e um shim que o oMLX cria em `~/.omlx/bin` (ambos removidos por `make omlx-uninstall`). Sem Homebrew: a fórmula do oMLX puxaria `rust` e `python@3.11` para o sistema.
 
 Por que o Hermes em Docker mesmo no Mac:
 - nada de Python/Node/Chromium do Hermes no sistema;
