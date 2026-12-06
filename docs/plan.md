@@ -6,7 +6,7 @@ Nada pago, nenhuma conta com escrita e nada exposto publicamente sem aprovação
 | Fase | Entrega | Gate |
 |---|---|---|
 | 0 | Repo, ADRs, templates | Revisão do Filipe |
-| 1 | oMLX + Gemma no Mac, benchmark | Memória, TTFT, tok/s, tool calling e visão medidos (ver abaixo) |
+| 1 ✅ | oMLX + Gemma no Mac, benchmark | Memória, TTFT, tok/s, tool calling e visão medidos (ver abaixo) |
 | 2 | Hermes em Docker → oMLX (só local) | Chat, tool call, visão, memória entre sessões; RAM do container medida |
 | 3 | Codex OAuth | Login, refresh, delegação de 1 tarefa; cota observada |
 | 4 | Telegram + energia do Mac | Texto, imagem e PDF do iPhone; notificação de cron |
