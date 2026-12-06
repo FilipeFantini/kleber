@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Cria ~/.local-llm/{hermes,inbox,backups} e renderiza config/.env sem sobrescrever.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+LLM_HOME="${LLM_HOME:-$HOME/.local-llm}"
+H="$LLM_HOME/hermes"
+
+mkdir -p "$H" "$LLM_HOME/inbox" "$LLM_HOME/backups"
+chmod 700 "$LLM_HOME" "$H"
+
+[[ -f "$H/config.yaml" ]] || cp "$ROOT/config/hermes/config.yaml.tmpl" "$H/config.yaml"
+
+if [[ ! -f "$H/.env" ]]; then
+  (umask 077; cp "$ROOT/config/hermes/env.example" "$H/.env")
+  if [[ -s "$LLM_HOME/omlx.key" ]]; then
+    sed -i '' "s|^OMLX_API_KEY=.*|OMLX_API_KEY=$(cat "$LLM_HOME/omlx.key")|" "$H/.env"
+  fi
+fi
+echo "ok: $H"

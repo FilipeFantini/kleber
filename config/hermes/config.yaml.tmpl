@@ -1,0 +1,35 @@
+# Template — renderizado para ${LLM_HOME}/hermes/config.yaml por `make hermes-config`.
+# Chaves conferidas na doc oficial em 2026-12-06; validar com `hermes config check`.
+
+model:
+  provider: custom
+  default: gemma-4-26b-a4b-it-qat-4bit   # id exposto pelo oMLX em /v1/models (confirmar na Fase 1)
+  base_url: http://host.docker.internal:8000/v1
+  key_env: OMLX_API_KEY
+  context_length: 131072                 # KV é barato nesse modelo; mínimo do Hermes é 64000
+
+# Sem fallback para cloud por padrão: Mac/oMLX fora = erro visível, nunca envio silencioso.
+fallback_providers: []
+
+auxiliary:
+  vision:
+    provider: main
+  compression:
+    provider: main
+  title_generation:
+    enabled: false
+
+# Fase 3: habilitar delegação para o Codex depois do login OAuth.
+# delegation:
+#   provider: openai-codex
+#   model: <modelo disponível no plano>
+#   max_iterations: 30
+#   child_timeout_seconds: 600
+#   fallback_providers: []
+
+memory:
+  memory_enabled: true
+  user_profile_enabled: true
+
+skills:
+  guard_agent_created: true

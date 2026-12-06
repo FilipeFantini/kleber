@@ -1,0 +1,7 @@
+.env
+*.env
+!config/hermes/env.example
+auth.json
+*.key
+.DS_Store
+docs/results/raw/

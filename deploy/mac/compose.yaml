@@ -1,0 +1,24 @@
+# Hermes Agent no Mac (Docker Desktop). Inferência fica no host (oMLX nativo).
+# Dados: ${LLM_HOME}/hermes  ->  /opt/data  (HERMES_HOME da imagem oficial)
+name: local-llm
+
+services:
+  hermes:
+    image: nousresearch/hermes-agent:${HERMES_TAG:-stable}
+    container_name: hermes
+    command: gateway run
+    restart: unless-stopped
+    volumes:
+      - ${LLM_HOME:?set LLM_HOME}/hermes:/opt/data
+      # Pasta que o agente pode ler (somente leitura). Nada além disso do Mac é visível.
+      - ${LLM_HOME}/inbox:/inbox:ro
+    environment:
+      - PUID=${PUID:-501}
+      - PGID=${PGID:-20}
+    # Mesmo teto de uma VPS de 2 GB: serve de medição para o ADR 0001.
+    mem_limit: 2g
+    cpus: 2
+    # Sem portas publicadas: Telegram usa long-polling (só saída).
+    # API (8642) / dashboard (9119) só se precisarmos, e em 127.0.0.1.
+    extra_hosts:
+      - host.docker.internal:host-gateway
