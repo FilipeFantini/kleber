@@ -61,3 +61,9 @@ The Hermes system prompt is stable per platform (one distinct prompt across all 
 | Next answers | 3–5 s |
 
 A warm-up through the Hermes CLI does not help Telegram: the CLI and Telegram system prompts diverge at the platform hint (~1.5K tokens in), so only that first block would be shared.
+
+## 2026-12-08: reminders answered `[SILENT]`
+
+The first reminder from Telegram ("remind me in 5 min to drink water") was created and fired on time, but nothing reached the phone. The job prompt was the bare reminder text ("Beba água agora!"). Hermes wraps cron runs in an instruction that allows `[SILENT]` when there is "nothing new to report", and Gemma chose `[SILENT]`, which suppresses delivery.
+
+Fix: a rule in `SOUL.md` (template in `config/hermes/SOUL.md`) telling the agent to call `cronjob_manage` with a prompt that is an explicit delivery instruction ("Send the user this reminder as your entire reply: …") and to confirm only after the tool call succeeds. Without the tool name, the model once replied "reminder set" without calling any tool. With the rule, a test reminder was created correctly and delivered its text (`response_silent: false`).

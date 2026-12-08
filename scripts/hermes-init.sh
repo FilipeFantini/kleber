@@ -9,6 +9,7 @@ mkdir -p "$H" "$LLM_HOME/inbox" "$LLM_HOME/backups"
 chmod 700 "$LLM_HOME" "$H"
 
 [[ -f "$H/config.yaml" ]] || cp "$ROOT/config/hermes/config.yaml.tmpl" "$H/config.yaml"
+[[ -f "$H/SOUL.md" ]] || cp "$ROOT/config/hermes/SOUL.md" "$H/SOUL.md"
 
 if [[ ! -f "$H/.env" ]]; then
   (umask 077; cp "$ROOT/config/hermes/env.example" "$H/.env")

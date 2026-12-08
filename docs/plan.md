@@ -9,7 +9,7 @@ Nothing paid, no account with write access and nothing exposed publicly without 
 | 1 ✅ | oMLX + Gemma on the Mac, benchmark | Memory, TTFT, tok/s, tool calling and vision measured (see below) |
 | 2 ✅ | Hermes in Docker → oMLX (local only) | Chat, tool call, vision, memory across sessions; container RAM measured |
 | 3 ⏸ | Codex OAuth (ChatGPT Go), postponed to focus on local | Login, refresh, delegation of 1 task; quota observed |
-| 4 🟡 | Telegram (threads, allowlist) + manual on/off (`make on/off`) | Text ✅ (with threads), cron reminder ✅; image and PDF from the iPhone still pending |
+| 4 🟡 | Telegram (threads, allowlist) + manual on/off (`make on/off`) | Text ✅ (with threads), PDF ✅; cron reminder fixed, Telegram retest pending; image from the iPhone pending |
 | 5 | Routing/privacy, writing skill, web search | Local/auto/cloud modes; prompt injection test |
 | 6 | Gmail + Calendar (read-only) | Calendar → email draft flow |
 | 7 | Reassess the VPS with real data | ADR 0001 revised |
