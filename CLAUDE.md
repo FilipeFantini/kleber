@@ -1,10 +1,12 @@
-# Como trabalhar neste repo
+# How to work in this repo
 
-- Conversa em português; docs em português, identificadores/código em inglês.
-- Fases e gates em `docs/plan.md`. Uma fase por vez; ao fechar, registrar números em `docs/results/` e atualizar o ADR afetado.
-- Decisões novas = ADR curto em `docs/adr/` (contexto, opções, decisão, consequências).
-- Isolamento: tudo em `~/.local-llm` (runtime uv, oMLX, modelos, dados) ou em Docker (Hermes). Sem Homebrew para o projeto, sem `pip install` global, sem `npm -g`. Ferramentas pontuais via `uvx` com as variáveis `UV_*`/`HF_HOME` do Makefile.
-- Segredos só em `~/.local-llm` (600/700). Nunca no repo, nunca em log.
-- Precisa de aprovação explícita: qualquer custo, upgrade de assinatura, escopo OAuth com escrita, porta exposta fora de loopback/Tailscale, download de modelo além do Gemma escolhido.
-- Afirmar compatibilidade só depois de testar; doc de terceiro é hipótese.
-- Objetivo central: máximo de uso do LLM local; cloud é exceção justificada (ADR 0003).
+- Conversation with the owner in Brazilian Portuguese; everything in the repo (docs, comments, identifiers, commit messages) in English.
+- Docs and ADRs are written impersonally (third person or passive voice), never as personal notes.
+- Phases and gates live in `docs/plan.md`. One phase at a time; when a phase closes, record the numbers in `docs/results/` and update the affected ADR.
+- New decisions = a short ADR in `docs/adr/` (context, options, decision, consequences).
+- Isolation: everything in `~/.local-llm` (uv runtime, oMLX, models, data) or in Docker (Hermes). No Homebrew for the project, no global `pip install`, no `npm -g`. One-off tools via `uvx` with the `UV_*`/`HF_HOME` variables from the Makefile.
+- Never open the Hermes SQLite databases (`~/.local-llm/hermes/*.db`) from the host: the WAL files break and the gateway stops writing sessions until it is restarted. Use `make hermes A="..."` instead.
+- Secrets only in `~/.local-llm` (600/700). Never in the repo, never in logs.
+- Explicit approval required for: any cost, subscription upgrades, OAuth scopes with write access, ports exposed beyond loopback/Tailscale, downloading any model other than the chosen Gemma.
+- Claim compatibility only after testing; third-party docs are a hypothesis.
+- Core goal: use the local LLM as much as possible; cloud is a justified exception (ADR 0003).

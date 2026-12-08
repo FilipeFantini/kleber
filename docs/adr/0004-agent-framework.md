@@ -1,26 +1,26 @@
-# ADR 0004 — Framework de agente: Hermes Agent
+# ADR 0004: Agent framework: Hermes Agent
 
-Status: **aceito** · 2026-12-06
+Status: **accepted** · 2026-12-06
 
-## Requisitos que mais pesam
+## Requirements that weigh the most
 
-Gateway do Telegram nativo, cron, memória persistente, skills, OAuth da assinatura do ChatGPT, endpoint local compatível com a API da OpenAI, imagem Docker arm64 leve o bastante para 2 GB e controle real de ferramentas e aprovações.
+Native Telegram gateway, cron, persistent memory, skills, ChatGPT subscription OAuth, a local OpenAI-compatible endpoint, an arm64 Docker image light enough for 2 GB, and real control over tools and approvals.
 
-## Opções
+## Options
 
-| Opção | Prós | Contras |
+| Option | Pros | Cons |
 |---|---|---|
-| **Hermes Agent** | Tudo acima é nativo. As skills seguem o formato agentskills (uma skill em `SKILL.md` entra sem conversão). `fallback_providers`, `auxiliary.*` e `delegation` são separados, o que permite garantir o local-only por configuração. Tem imagem oficial arm64, e o oMLX tem integração própria (`omlx launch hermes`) | Mínimo de 64K de contexto fixo. O projeto anda muito rápido (releases quase diárias, com regressões reportadas), então a versão precisa ser fixada. Superfície grande |
-| OpenClaw | Ecossistema maior | Node e mais pesado. Histórico de segurança pior (auditoria de jan/2026: 512 vulnerabilidades, 8 críticas; skills maliciosas no marketplace). Sandbox desligada por padrão |
-| Próprio (Pydantic AI / LangGraph + bot do Telegram) | Controle total, mínimo | Seria preciso reimplementar memória, cron, gateway, aprovações e compressão, ou seja, meses de trabalho para chegar no que o Hermes já entrega |
-| Open WebUI / LibreChat | Boa interface via Tailscale | São interfaces de chat, não agentes com cron, memória e gateway |
+| **Hermes Agent** | Everything above is native. Skills follow the agentskills format (a `SKILL.md` skill works without conversion). `fallback_providers`, `auxiliary.*` and `delegation` are separate, which makes it possible to guarantee local-only through configuration. Official arm64 image, and oMLX has its own integration (`omlx launch hermes`) | Fixed 64K minimum context. The project moves very fast (almost daily releases, with reported regressions), so the version has to be pinned. Large surface |
+| OpenClaw | Bigger ecosystem | Node and heavier. Worse security track record (Jan/2026 audit: 512 vulnerabilities, 8 critical; malicious skills in the marketplace). Sandbox off by default |
+| Custom (Pydantic AI / LangGraph + Telegram bot) | Full control, minimal | Memory, cron, gateway, approvals and compression would have to be reimplemented, i.e. months of work to reach what Hermes already delivers |
+| Open WebUI / LibreChat | Good interface via Tailscale | They are chat interfaces, not agents with cron, memory and a gateway |
 
-## Decisão
+## Decision
 
-Hermes. O custo de saída é baixo por construção: o modelo fica atrás de um endpoint compatível com a OpenAI, as skills estão num formato aberto e os dados ficam num único diretório.
+Hermes. The exit cost is low by design: the model sits behind an OpenAI-compatible endpoint, skills use an open format and the data lives in a single directory.
 
-## Mitigações
+## Mitigations
 
-- A tag da imagem é fixada (`vX.Y.Z`), nunca `latest`, e a atualização é feita de forma deliberada, sempre com `make backup` antes.
-- Qualquer plugin ou skill de terceiros é revisado antes da instalação.
-- A escolha será reavaliada se o mínimo de 64K ou as regressões travarem o uso local.
+- The image tag is pinned (`vX.Y.Z`), never `latest`, and updates are deliberate, always with `make backup` first.
+- Any third-party plugin or skill is reviewed before installation.
+- The choice will be reassessed if the 64K minimum or regressions get in the way of local use.

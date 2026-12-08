@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Executado pelo LaunchAgent. Copiado para ~/.local-llm/bin/omlx-run por `make omlx-service`.
-# Só loopback: o Hermes no Docker Desktop chega via host.docker.internal.
-# (Fase VPS: trocar --host pelo IP Tailscale e restringir por ACL.)
+# Run by the launchd job. Copied to ~/.local-llm/bin/omlx-run by `make omlx-service`.
+# Loopback only: Hermes in Docker Desktop reaches it via host.docker.internal.
+# (VPS phase: switch --host to the Tailscale IP and restrict with an ACL.)
 set -euo pipefail
 L="${LLM_HOME:-$HOME/.local-llm}"
 exec "$L/bin/omlx" serve \

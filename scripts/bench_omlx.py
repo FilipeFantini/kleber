@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Fase 1: benchmark do oMLX (stdlib only).
+"""Phase 1: oMLX benchmark (stdlib only).
 
-Mede TTFT, prefill e geração (tok/s) com streaming, valida tool calling
-(streaming e não-streaming) e visão. Imprime JSON para docs/results/.
+Measures TTFT, prefill and generation (tok/s) with streaming, and checks tool calling
+(streaming and non-streaming) and vision. Prints JSON for docs/results/.
+Prompts are in Brazilian Portuguese on purpose: that is the language the assistant serves.
 
-Uso: bench_omlx.py [--image caminho.png] [--prefill 8000,32000]
+Usage: bench_omlx.py [--image path.png] [--prefill 8000,32000]
 """
 import argparse, base64, json, os, subprocess, time, urllib.request
 
@@ -16,7 +17,7 @@ TOOLS = [{
     "type": "function",
     "function": {
         "name": "get_weather",
-        "description": "Previsão do tempo para uma cidade em uma data.",
+        "description": "Weather forecast for a city on a given date.",
         "parameters": {
             "type": "object",
             "properties": {
@@ -40,7 +41,7 @@ def post(body, stream=False):
 
 
 def rss_gb():
-    """phys_footprint do processo omlx-server (inclui memória Metal; RSS não inclui)."""
+    """phys_footprint of the omlx-server process (includes Metal memory; RSS does not)."""
     pids = subprocess.run(["pgrep", "-x", "omlx-server"], capture_output=True, text=True).stdout.split()
     if not pids:
         return None

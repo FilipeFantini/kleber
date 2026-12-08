@@ -1,48 +1,48 @@
-# Plano
+# Plan
 
-Cada fase termina num **gate** com critério medível; resultado vai para `docs/results/`.
-Nada pago, nenhuma conta com escrita e nada exposto publicamente sem aprovação explícita.
+Each phase ends at a **gate** with a measurable criterion; the result goes to `docs/results/`.
+Nothing paid, no account with write access and nothing exposed publicly without explicit approval.
 
-| Fase | Entrega | Gate |
+| Phase | Deliverable | Gate |
 |---|---|---|
-| 0 | Repo, ADRs, templates | Revisão |
-| 1 ✅ | oMLX + Gemma no Mac, benchmark | Memória, TTFT, tok/s, tool calling e visão medidos (ver abaixo) |
-| 2 ✅ | Hermes em Docker → oMLX (só local) | Chat, tool call, visão, memória entre sessões; RAM do container medida |
-| 3 ⏸ | Codex OAuth (ChatGPT Go), adiada: foco no local | Login, refresh, delegação de 1 tarefa; cota observada |
-| 4 🟡 | Telegram (threads, allowlist) + liga/desliga manual (`make on/off`) | Texto ✅ (com threads); falta imagem, PDF e notificação de cron pelo iPhone |
-| 5 | Roteamento/privacidade, skill de escrita, busca web | Modos local/auto/cloud; teste de prompt injection |
-| 6 | Gmail + Calendar (somente leitura) | Fluxo agenda → rascunho de email |
-| 7 | Reavaliar VPS com dados reais | ADR 0001 revisado |
+| 0 | Repo, ADRs, templates | Review |
+| 1 ✅ | oMLX + Gemma on the Mac, benchmark | Memory, TTFT, tok/s, tool calling and vision measured (see below) |
+| 2 ✅ | Hermes in Docker → oMLX (local only) | Chat, tool call, vision, memory across sessions; container RAM measured |
+| 3 ⏸ | Codex OAuth (ChatGPT Go), postponed to focus on local | Login, refresh, delegation of 1 task; quota observed |
+| 4 🟡 | Telegram (threads, allowlist) + manual on/off (`make on/off`) | Text ✅ (with threads), cron reminder ✅; image and PDF from the iPhone still pending |
+| 5 | Routing/privacy, writing skill, web search | Local/auto/cloud modes; prompt injection test |
+| 6 | Gmail + Calendar (read-only) | Calendar → email draft flow |
+| 7 | Reassess the VPS with real data | ADR 0001 revised |
 
-## Fase 1 — o que medir
+## Phase 1: what to measure
 
-- RAM real (não tamanho do arquivo): idle carregado, durante prefill de 32K e 64K, pico.
-- TTFT frio (carregar modelo) e quente; prefill tok/s; geração tok/s.
-- Throttling: 10 min de carga contínua, ver se tok/s cai.
-- Tool calling: formato `<start_function_call>` do Gemma → `tool_calls` OpenAI corretos, streaming e não-streaming.
-- Visão: screenshot via `/v1/chat/completions` com imagem base64.
-- Pensamento (thinking) on/off via chat template kwargs.
+- Real RAM (not file size): idle with the model loaded, during 32K and 64K prefill, peak.
+- Cold TTFT (model load) and warm TTFT; prefill tok/s; generation tok/s.
+- Throttling: 10 min of continuous load, to see whether tok/s drops.
+- Tool calling: Gemma's `<start_function_call>` format → correct OpenAI `tool_calls`, streaming and non-streaming.
+- Vision: screenshot via `/v1/chat/completions` with a base64 image.
+- Thinking on/off via chat template kwargs.
 
-## Estimativa de memória (a validar)
+## Memory estimate (to be validated)
 
-Pesos: **15,6 GB** em disco. KV cache é pequeno nesse modelo (25 de 30 camadas usam janela deslizante de 1024; as 5 globais têm 2 KV heads): ~1–1,5 GB a 64K, ~2–3 GB a 128K (bf16).
-Total esperado: **~17–19 GB**. A meta de 12–15 GB do briefing original é inviável com qualquer modelo de 26B em 4 bits; a meta realista é "≤ 19 GB sem swap sustentado". Dá para usar 128K de contexto quase de graça.
+Weights: **15.6 GB** on disk. The KV cache is small for this model (25 of 30 layers use a 1024-token sliding window; the 5 global layers have 2 KV heads): ~1–1.5 GB at 64K, ~2–3 GB at 128K (bf16).
+Expected total: **~17–19 GB**. The 12–15 GB target from the original brief is not feasible with any 26B model at 4 bits; the realistic target is "≤ 19 GB without sustained swap". 128K of context comes almost for free.
 
-## Questões em aberto (do briefing) — status
+## Open questions (from the brief): status
 
-| # | Questão | Status |
+| # | Question | Status |
 |---|---|---|
-| 1 | Gemma QAT × oMLX × Hermes (visão + tools) | Fase 1–2. oMLX tem parser Gemma; Gemma não aparece na lista de VLMs do README → testar |
-| 2 | Contexto vs memória | Estimado acima; medir na Fase 1 |
-| 3 | ChatGPT Go via OAuth | Fase 3 (ADR 0002) |
-| 4 | Melhor modelo cloud no plano | Fase 3 |
-| 5 | Delegação preserva tools/aprovações? | Doc: filho recebe só `goal`+`context`, herda toolsets, sem `memory`/`send_message`. Testar Fase 3 |
-| 6 | Mecanismo de roteamento | ADR 0003 |
-| 7 | VPS 2 GB basta? | Doc oficial: 1 GB mín., 2 GB com browser. Medir com `mem_limit: 2g` na Fase 2 |
-| 8 | Ferramentas pesadas no Mac com Hermes na VPS | Só se Fase 7 escolher VPS |
-| 9 | Sono/rede/unload | Liga/desliga manual; `sleep 0` já ativo no pmset; unload após 15 min ocioso |
-| 10 | Desktop + Telegram na mesma instância | Fase 4 |
-| 11 | Docs locais vistos da VPS | Só se VPS |
-| 12 | Gmail/Calendar | Fase 6 |
-| 13 | Bloqueio estrito de cloud | ADR 0003 (profile sem credencial) |
-| 14 | Recursos idle/pico | Fases 1–2 |
+| 1 | Gemma QAT × oMLX × Hermes (vision + tools) | Phases 1–2. oMLX has a Gemma parser; Gemma is not on the README's VLM list → test |
+| 2 | Context vs memory | Estimated above; measure in Phase 1 |
+| 3 | ChatGPT Go via OAuth | Phase 3 (ADR 0002) |
+| 4 | Best cloud model on the plan | Phase 3 |
+| 5 | Does delegation preserve tools/approvals? | Docs: the child only gets `goal`+`context`, inherits toolsets, no `memory`/`send_message`. Test in Phase 3 |
+| 6 | Routing mechanism | ADR 0003 |
+| 7 | Is a 2 GB VPS enough? | Official docs: 1 GB min., 2 GB with browser. Measure with `mem_limit: 2g` in Phase 2 |
+| 8 | Heavy tools on the Mac with Hermes on the VPS | Only if Phase 7 picks the VPS |
+| 9 | Sleep/network/unload | Manual on/off; `sleep 0` already set in pmset; unload after 15 min idle |
+| 10 | Desktop + Telegram on the same instance | Phase 4 |
+| 11 | Local documents seen from the VPS | Only with a VPS |
+| 12 | Gmail/Calendar | Phase 6 |
+| 13 | Strict cloud blocking | ADR 0003 (profile without credentials) |
+| 14 | Idle/peak resources | Phases 1–2 |

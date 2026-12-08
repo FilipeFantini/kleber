@@ -1,69 +1,69 @@
-# Operação — comandos do dia a dia
+# Operations: day-to-day commands
 
-Rodar de dentro do repo (`cd ~/Git/kleber`). `make help` lista tudo.
+Run from inside the repo (`cd ~/Git/kleber`). `make help` lists everything.
 
-## Ligar e desligar
+## Turning it on and off
 
-Nada sobe sozinho no login: o assistente só roda quando é ligado.
+Nothing starts on login: the assistant only runs when it is turned on.
 
-| Quero… | Comando |
+| I want to… | Command |
 |---|---|
-| Ligar tudo (oMLX + Hermes) | `make on` |
-| Desligar tudo e liberar a memória | `make off` |
-| Ver o estado | `make status` |
+| Start everything (oMLX + Hermes, model preloaded) | `make on` (~10 s) |
+| Stop everything and free the memory | `make off` |
+| Check the state | `make status` |
 
-Com tudo desligado, as mensagens enviadas ao bot ficam guardadas no Telegram (até 24 h) e são respondidas no próximo `make on`.
+While everything is off, messages sent to the bot are kept by Telegram (for up to 24 h) and answered on the next `make on`.
 
-## Modelo local (oMLX)
+## Local model (oMLX)
 
-| Quero… | Comando | Efeito |
+| I want to… | Command | Effect |
 |---|---|---|
-| Ver se está no ar e se o modelo está na memória | `make omlx-status` | servidor, CARREGADO/descarregado, memória |
-| Liberar a memória agora, sem desligar | `make omlx-unload` | ~16 GB → ~1 GB; o próximo pedido recarrega (~6 s) |
-| Deixar o modelo pronto antes de usar | `make omlx-load` | carrega os 15 GB já |
-| Desligar só o servidor | `make omlx-stop` | tudo liberado; volta com `omlx-start` ou `make on` |
-| Ligar só o servidor | `make omlx-start` | servidor sobe sem o modelo (carrega sob demanda) |
-| Matar na hora (travou, Mac lento) | `make omlx-kill` | o launchd religa o servidor, sem o modelo; para parar de vez, `make omlx-stop` |
-| Ver o log | `make omlx-logs` | `~/.local-llm/logs/omlx.log` |
-| Painel web | http://127.0.0.1:8000/admin | só local; login com a chave em `~/.local-llm/omlx.key` |
+| Check whether it is up and the model is in memory | `make omlx-status` | server, LOADED/unloaded, memory |
+| Free the memory now, without stopping | `make omlx-unload` | ~16 GB → ~1 GB; the next request reloads it (~6 s) |
+| Have the model ready before using it | `make omlx-load` | loads the 15 GB right away |
+| Stop only the server | `make omlx-stop` | everything freed; comes back with `omlx-start` or `make on` |
+| Start only the server | `make omlx-start` | server comes up without the model (loads on demand) |
+| Kill it now (hung, Mac slow) | `make omlx-kill` | launchd restarts the server without the model; to stop it for good, `make omlx-stop` |
+| Read the log | `make omlx-logs` | `~/.local-llm/logs/omlx.log` |
+| Web panel | http://127.0.0.1:8000/admin | local only; log in with the key in `~/.local-llm/omlx.key` |
 
-Automático: o modelo sai da memória sozinho após **15 min sem uso** (`idle_timeout_seconds: 900` em `~/.local-llm/omlx/settings.json`).
+Automatic: the model leaves memory by itself after **15 min without use** (`idle_timeout_seconds: 900` in `~/.local-llm/omlx/settings.json`).
 
-Sem `make` (de qualquer pasta):
+Without `make` (from any folder):
 ```sh
-pkill -KILL -x omlx-server                                   # matar
-launchctl bootout   gui/$(id -u)/com.local-llm.omlx           # desligar
-launchctl bootstrap gui/$(id -u) ~/.local-llm/launchd/com.local-llm.omlx.plist  # ligar
+pkill -KILL -x omlx-server                                   # kill
+launchctl bootout   gui/$(id -u)/com.local-llm.omlx           # stop
+launchctl bootstrap gui/$(id -u) ~/.local-llm/launchd/com.local-llm.omlx.plist  # start
 ```
 
-## Agente (Hermes, Docker)
+## Agent (Hermes, Docker)
 
-| Quero… | Comando |
+| I want to… | Command |
 |---|---|
-| Subir / derrubar / reiniciar | `make up` / `make down` / `make restart` |
-| Conversar no terminal | `make chat` |
-| Pergunta rápida | `make ask Q="resuma /inbox/arquivo.md"` (imagem: `IMG=/inbox/x.png`) |
-| Qualquer comando do Hermes | `make hermes A="tools list"` |
-| Log do gateway | `make logs` |
-| Memória do container, do oMLX e swap | `make stats` |
-| Backup (memória, skills, cron, config, segredos) | `make backup` → `~/.local-llm/backups/` |
+| Start / stop / restart | `make up` / `make down` / `make restart` |
+| Chat in the terminal | `make chat` |
+| Quick question | `make ask Q="summarize /inbox/file.md"` (image: `IMG=/inbox/x.png`) |
+| Any Hermes command | `make hermes A="tools list"` |
+| Gateway log | `make logs` |
+| Container memory, oMLX memory and swap | `make stats` |
+| Backup (memory, skills, cron, config, secrets) | `make backup` → `~/.local-llm/backups/` |
 
-O agente só enxerga do Mac a pasta **`~/.local-llm/inbox`** (somente leitura, aparece como `/inbox`). Para ele ler um arquivo, copie para lá.
+The only Mac folder the agent can see is **`~/.local-llm/inbox`** (read-only, mounted as `/inbox`). To have it read a file, copy the file there.
 
-## Desempenho: o que esperar
+## Performance: what to expect
 
-- Na tomada: ~43 tokens/s; primeira resposta de uma sessão nova em ~10 s; as seguintes, mais rápidas (cache de prefixo).
-- Na bateria com **Modo de Pouca Energia**: ~2,5× mais lento.
-- O modelo usa 16–18 GB. A proteção de memória do oMLX está em `aggressive`: carrega mesmo com navegador e Docker abertos, comprimindo a memória dos outros apps. Se o Mac ficar lento: `make omlx-unload`.
+- On AC power: ~43 tokens/s. After `make on`, the first answer takes ~10 s: the model is preloaded and the Hermes prompt prefix comes back from the SSD cache. Later answers are faster.
+- On battery with **Low Power Mode**: ~2.5× slower.
+- The model uses 16–18 GB. The oMLX memory guard is set to `aggressive`: it loads even with a browser and Docker open, by compressing the memory of other apps. If the Mac gets slow: `make omlx-unload`.
 
-## Onde fica cada coisa
+## Where everything lives
 
-| Caminho | Conteúdo |
+| Path | Contents |
 |---|---|
-| `~/.local-llm/omlx/` | modelo, cache KV em SSD (máx. 10 GB), settings do oMLX |
-| `~/.local-llm/hermes/` | memória, skills, sessões, cron, `config.yaml`, `.env` |
-| `~/.local-llm/omlx.key` | chave da API local do oMLX |
-| `~/.local-llm/runtime/` | Python e venv do oMLX (gerenciados pelo uv) |
-| `~/.local-llm/launchd/com.local-llm.omlx.plist` | job do launchd do oMLX (fora de `LaunchAgents`, por isso não sobe no login) |
+| `~/.local-llm/omlx/` | model, SSD KV cache (max 10 GB), oMLX settings |
+| `~/.local-llm/hermes/` | memory, skills, sessions, cron, `config.yaml`, `.env` |
+| `~/.local-llm/omlx.key` | local oMLX API key |
+| `~/.local-llm/runtime/` | Python and the oMLX venv (managed by uv) |
+| `~/.local-llm/launchd/com.local-llm.omlx.plist` | oMLX launchd job (outside `LaunchAgents`, which is why it does not start on login) |
 
-Remover tudo: `make nuke`.
+Remove everything: `make nuke`.

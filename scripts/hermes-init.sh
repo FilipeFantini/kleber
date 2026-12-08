@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cria ~/.local-llm/{hermes,inbox,backups} e renderiza config/.env sem sobrescrever.
+# Creates ~/.local-llm/{hermes,inbox,backups} and renders config/.env without overwriting.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LLM_HOME="${LLM_HOME:-$HOME/.local-llm}"

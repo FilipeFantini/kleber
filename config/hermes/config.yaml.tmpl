@@ -1,14 +1,14 @@
-# Template — renderizado para ${LLM_HOME}/hermes/config.yaml por `make hermes-config`.
-# Chaves conferidas na doc oficial em 2026-12-06; validar com `hermes config check`.
+# Template, rendered to ${LLM_HOME}/hermes/config.yaml by `make hermes-init`.
+# Keys checked against the official docs on 2026-12-06; validate with `hermes config check`.
 
 model:
   provider: custom
-  default: gemma-4-26B-A4B-it-qat-4bit   # id em /v1/models do oMLX
+  default: gemma-4-26B-A4B-it-qat-4bit   # id in oMLX /v1/models
   base_url: http://host.docker.internal:8000/v1
   key_env: OMLX_API_KEY
-  context_length: 65536                  # = max_context_window do oMLX; mínimo do Hermes é 64000
+  context_length: 65536                  # = oMLX max_context_window; Hermes minimum is 64000
 
-# Sem fallback para cloud por padrão: Mac/oMLX fora = erro visível, nunca envio silencioso.
+# No cloud fallback by default: Mac/oMLX down = visible error, never a silent send.
 fallback_providers: []
 
 auxiliary:
@@ -19,10 +19,10 @@ auxiliary:
   title_generation:
     enabled: false
 
-# Fase 3: habilitar delegação para o Codex depois do login OAuth.
+# Phase 3: enable delegation to Codex after the OAuth login.
 # delegation:
 #   provider: openai-codex
-#   model: <modelo disponível no plano>
+#   model: <model available on the plan>
 #   max_iterations: 30
 #   child_timeout_seconds: 600
 #   fallback_providers: []
@@ -34,8 +34,8 @@ memory:
 skills:
   guard_agent_created: true
 
-# Allowlist explícita de toolsets (o Hermes mantém `known_*_toolsets` sozinho).
-# Fora por padrão: image_gen e tts (serviços cloud), browser e computer_use (pesados/arriscados).
+# Explicit toolset allowlist (Hermes maintains `known_*_toolsets` by itself).
+# Off by default: image_gen and tts (cloud services), browser and computer_use (heavy/risky).
 platform_toolsets:
   cli: &tools [clarify, code_execution, connections, cronjob, delegation, file, memory,
                session_search, skills, terminal, todo, vision, web]

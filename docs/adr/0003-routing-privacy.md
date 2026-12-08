@@ -1,38 +1,38 @@
-# ADR 0003 — Roteamento de modelos e privacidade
+# ADR 0003: Model routing and privacy
 
-Status: **rascunho — fechar na Fase 5** · 2026-12-06
+Status: **draft — to be closed in Phase 5** · 2026-12-06
 
-## Princípios
+## Principles
 
-0. **O objetivo do projeto é maximizar o uso do LLM local.** Cada ida ao cloud é uma exceção justificada e registrada. A métrica de sucesso é a % de pedidos atendidos localmente.
-1. **Local por padrão.** Com o Mac disponível, o Gemma responde tudo que não for explicitamente escalado. Antes de escalar, os ajustes locais devem ser esgotados (thinking ligado, um prompt ou skill melhor, mais contexto).
-1b. **Mac indisponível (fase VPS):** o cloud atende para manter o agente acessível, exceto pedidos ou conteúdos marcados como local-only, que são recusados ou enfileirados até o Mac voltar.
-2. **Escalonamento explícito, nunca silencioso.** Fallback por disponibilidade é diferente de escalonamento por qualidade. Uma falha do oMLX nunca manda dados para o cloud sem que a política permita.
-3. **Sem roteador cloud.** A abordagem de deixar o cloud classificar os pedidos foi descartada, porque custa cota e latência e, além disso, manda o conteúdo para fora só para decidir para onde ele vai.
-4. **Mecanismos nativos do Hermes vêm antes** de qualquer código próprio.
+0. **The project's goal is to maximize use of the local LLM.** Every trip to the cloud is a justified and logged exception. The success metric is the % of requests served locally.
+1. **Local by default.** With the Mac available, Gemma answers everything that is not explicitly escalated. Before escalating, local adjustments should be exhausted (thinking on, a better prompt or skill, more context).
+1b. **Mac unavailable (VPS phase):** the cloud answers to keep the agent reachable, except for requests or content marked as local-only, which are refused or queued until the Mac is back.
+2. **Explicit escalation, never silent.** Availability fallback is different from quality escalation. An oMLX failure never sends data to the cloud unless the policy allows it.
+3. **No cloud router.** Letting the cloud classify requests was rejected, because it costs quota and latency and, on top of that, sends the content out just to decide where it should go.
+4. **Native Hermes mechanisms come first**, before any custom code.
 
-## Mecanismos nativos disponíveis (confirmados na doc)
+## Available native mechanisms (confirmed in the docs)
 
-| Necessidade | Mecanismo |
+| Need | Mechanism |
 |---|---|
-| Troca manual | `/model` no chat (CLI e Telegram) |
-| Delegar uma tarefa difícil ao cloud | `delegate_task` + `delegation.provider/model` apontando para `openai-codex` |
-| Fallback por indisponibilidade | `fallback_providers` (por turno, no máximo 1× por turno) |
-| Tarefas auxiliares (visão, compressão, títulos, aprovação) | `auxiliary.<task>.provider`. **Por padrão vão para o modelo principal**, mas o `fallback_chain` e o `fallback_providers` podem levá-las para o cloud |
-| Cron | `cron.model` / `cron.model_provider` (jobs fixados não herdam fallback) |
-| Perfis isolados | profiles do Hermes (`HERMES_HOME` separado) |
+| Manual switch | `/model` in the chat (CLI and Telegram) |
+| Delegate a hard task to the cloud | `delegate_task` + `delegation.provider/model` pointing to `openai-codex` |
+| Fallback when unavailable | `fallback_providers` (per turn, at most once per turn) |
+| Auxiliary tasks (vision, compression, titles, approval) | `auxiliary.<task>.provider`. **By default they go to the main model**, but `fallback_chain` and `fallback_providers` can take them to the cloud |
+| Cron | `cron.model` / `cron.model_provider` (pinned jobs do not inherit fallback) |
+| Isolated profiles | Hermes profiles (separate `HERMES_HOME`) |
 
-## Modos propostos (via profiles do Hermes)
+## Proposed modes (via Hermes profiles)
 
-| Modo | Implementação |
+| Mode | Implementation |
 |---|---|
-| **Local only** | Profile `local` com `fallback_providers: []`, `delegation.fallback_providers: []`, `auxiliary.*` fixados no oMLX sem `fallback_chain` e sem credencial `openai-codex` no `auth.json`. A garantia vem da ausência da credencial, não de uma instrução ao modelo. |
-| **Automático** (padrão) | Gemma como principal, delegação para o Codex permitida e nenhum `fallback_providers` apontando para o cloud. Ou seja, com o Mac fora o erro fica visível, sem vazamento. |
-| **Cloud preferido** | `/model` para o Codex na sessão. |
-| **Manual** | `/model` a qualquer momento. |
+| **Local only** | A `local` profile with `fallback_providers: []`, `delegation.fallback_providers: []`, `auxiliary.*` pinned to oMLX without `fallback_chain`, and no `openai-codex` credential in `auth.json`. The guarantee comes from the missing credential, not from an instruction to the model. |
+| **Automatic** (default) | Gemma as main, delegation to Codex allowed and no `fallback_providers` pointing to the cloud. In other words, with the Mac down the error is visible and nothing leaks. |
+| **Cloud preferred** | `/model` to Codex for the session. |
+| **Manual** | `/model` at any time. |
 
-Questão em aberto: os profiles compartilham memória e skills? Se não compartilharem, o "local only" vira um agente separado. Isso será avaliado na Fase 5.
+Open question: do profiles share memory and skills? If they don't, "local only" becomes a separate agent. This will be assessed in Phase 5.
 
-## Registro
+## Logging
 
-O `logs/tool_calls.log` e o `/usage` do Hermes devem bastar para saber qual modelo atendeu cada pedido; um log próprio só será criado se não bastarem. Em nenhum caso os logs podem conter o conteúdo dos documentos.
+Hermes' `logs/tool_calls.log` and `/usage` should be enough to know which model served each request; a custom log will only be created if they are not. Under no circumstances may logs contain document content.

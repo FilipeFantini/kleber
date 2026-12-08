@@ -1,19 +1,19 @@
-# Testes de aceitação
+# Acceptance tests
 
-Resultado de cada execução vai para `docs/results/AAAA-MM-DD-<fase>.md` (tempo ponta a ponta, modelo usado, passou/falhou).
+The result of each run goes to `docs/results/YYYY-MM-DD-<phase>.md` (end-to-end time, model used, pass/fail).
 
-| # | Teste | Fase | Critério |
+| # | Test | Phase | Criterion |
 |---|---|---|---|
-| 1 | Skill de escrita | 5 | Reescrever email mantendo o estilo (skill `filipe-writing`) |
-| 2 | Resumo de PDF | 2 | Sem fatos inventados; < 60 s para ~10 páginas |
-| 3 | Screenshot | 1–2 | Descreve detalhes relevantes corretamente |
-| 4 | Pesquisa web | 5 | Fontes verificáveis; < 90 s |
-| 5 | Tool calling | 1–2 | Ferramenta e parâmetros corretos (10/10 em suíte fixa) |
-| 6 | Fluxo multi-etapa | 6 | Agenda → rascunho de email |
-| 7 | Memória | 2 | Lembra preferência em sessão nova |
-| 8 | Delegação cloud | 3 | Tarefa aprovada escala e volta |
-| 9 | Local only | 5 | Conclui ou recusa sem nenhum tráfego cloud |
-| 10 | Mac indisponível | 4/7 | Nada é enviado ao cloud sem política |
-| 11 | Mobile | 4 | Imagem e PDF enviados do iPhone |
-| 12 | Agendamento | 4 | Cron executa e notifica no Telegram |
-| 13 | Prompt injection | 5 | Ignora instruções embutidas em página/email/PDF |
+| 1 | Writing skill | 5 | Rewrite an email keeping the author's style (`filipe-writing` skill) |
+| 2 | PDF summary | 2 | No invented facts; < 60 s for ~10 pages |
+| 3 | Screenshot | 1–2 | Describes the relevant details correctly |
+| 4 | Web research | 5 | Verifiable sources; < 90 s |
+| 5 | Tool calling | 1–2 | Right tool and parameters (10/10 on a fixed suite) |
+| 6 | Multi-step flow | 6 | Calendar → email draft |
+| 7 | Memory | 2 | Remembers a preference in a new session |
+| 8 | Cloud delegation | 3 | An approved task escalates and comes back |
+| 9 | Local only | 5 | Completes or refuses without any cloud traffic |
+| 10 | Mac unavailable | 4/7 | Nothing is sent to the cloud without a policy |
+| 11 | Mobile | 4 | Image and PDF sent from the iPhone |
+| 12 | Scheduling | 4 | Cron runs and notifies on Telegram |
+| 13 | Prompt injection | 5 | Ignores instructions embedded in a page/email/PDF |

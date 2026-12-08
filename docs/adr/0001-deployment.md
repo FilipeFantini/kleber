@@ -1,41 +1,41 @@
-# ADR 0001 — Deploy: Mac primeiro, alvo final híbrido com VPS dedicada
+# ADR 0001: Deployment: Mac first, hybrid final target with a dedicated VPS
 
-Status: **aceito** · 2026-12-06 (revisado em 2026-12-08)
+Status: **accepted** · 2026-12-06 (revised 2026-12-08)
 
-## Contexto
+## Context
 
-O hardware disponível é um MacBook Air M5 com 32 GB, fanless, que também é o computador pessoal do dia a dia. Ou seja, o assistente divide memória e bateria com todo o resto.
+The available hardware is a MacBook Air M5 with 32 GB, fanless, which is also the everyday personal computer. In other words, the assistant shares memory and battery with everything else.
 
-Do lado do agente, o Hermes exige no mínimo 64K de contexto e roda bem em container (`nousresearch/hermes-agent`, arm64). A documentação recomenda 1 GB de RAM no mínimo e 2–4 GB no geral, sendo 2 GB o mínimo quando o browser é usado.
+On the agent side, Hermes requires at least 64K of context and runs well in a container (`nousresearch/hermes-agent`, arm64). Its docs recommend 1 GB of RAM at minimum and 2–4 GB in general, with 2 GB as the minimum when the browser is used.
 
-O gateway do Telegram funciona por long-polling, isto é, só abre conexões de saída. Sendo assim, nada precisa ser exposto publicamente.
+The Telegram gateway uses long-polling, which only opens outbound connections. Nothing needs to be exposed publicly.
 
-O objetivo inicial era ter o agente "na palma da mão" mesmo com o Mac desligado. Caso uma VPS seja usada, ela será nova, barata (~2 GB) e dedicada ao projeto; servidores já existentes ficam fora.
+The initial goal was to have the agent "in the palm of the hand" even with the Mac turned off. If a VPS is used, it will be a new, cheap (~2 GB) one dedicated to the project; existing servers are out of scope.
 
-## Opções
+## Options
 
-**A — tudo no Mac.** Hermes em Docker e oMLX nativo. Não tem custo nenhum, mas com a tampa fechada o Mac dorme e, com isso, Telegram e cron param. Não atende o objetivo de disponibilidade.
+**A — everything on the Mac.** Hermes in Docker and native oMLX. No cost at all, but with the lid closed the Mac sleeps and, with that, Telegram and cron stop. It does not meet the availability goal.
 
-**B — Hermes na VPS, oMLX no Mac via Tailscale.**
-- (+) Telegram e cron ficam disponíveis 24/7, com memória e skills centralizadas num lugar só.
-- (−) Com o Mac fora, só sobra o modelo cloud (a política está na ADR 0003).
-- (−) Memória, tokens OAuth e histórico passam a ficar na VPS, o que exige disco cifrado, permissões bem configuradas e patching.
-- (−) Arquivos do Mac não ficam acessíveis sem uma montagem ou sync extra.
+**B — Hermes on a VPS, oMLX on the Mac via Tailscale.**
+- (+) Telegram and cron available 24/7, with memory and skills centralized in one place.
+- (−) With the Mac off, only the cloud model is left (the policy is in ADR 0003).
+- (−) Memory, OAuth tokens and history move to the VPS, which requires disk encryption, proper permissions and patching.
+- (−) Mac files are not reachable without an extra mount or sync.
 
-## Decisão
+## Decision
 
-1. **Fases 1–6 rodam no Mac (opção A)**, já empacotadas para migrar sem retrabalho: o mesmo `compose.yaml`, os dados num único diretório (`~/.local-llm/hermes`), a URL do oMLX configurável e o container limitado a `mem_limit: 2g`.
-2. **O alvo final é a opção B**, com uma VPS nova e dedicada de 2 GB, contratada somente após aprovação e quando:
-   - o pico do Hermes medido no container ficar abaixo de ~1,4 GB sem browser (o resto é margem para o SO e o Docker);
-   - a política "Mac fora → cloud" da ADR 0003 estiver implementada e testada.
-3. Automação de browser **não** roda na VPS de 2 GB. Se for necessária, ela roda no Mac.
+1. **Phases 1–6 run on the Mac (option A)**, packaged to migrate without rework: the same `compose.yaml`, data in a single directory (`~/.local-llm/hermes`), a configurable oMLX URL and the container capped at `mem_limit: 2g`.
+2. **The final target is option B**, with a new, dedicated 2 GB VPS, contracted only after approval and once:
+   - the Hermes peak measured in the container stays below ~1.4 GB without the browser (the rest is headroom for the OS and Docker);
+   - the "Mac down → cloud" policy from ADR 0003 is implemented and tested.
+3. Browser automation does **not** run on the 2 GB VPS. If it is needed, it runs on the Mac.
 
-## Consequências
+## Consequences
 
-- O Docker Desktop no Mac é apenas o ambiente de desenvolvimento. Na VPS, roda Docker Engine nativo com o mesmo compose, então o limite de memória da VM do Docker Desktop não afeta a portabilidade.
-- Na migração, o oMLX precisará escutar no IP Tailscale do Mac, com API key e ACL restrita à VPS.
-- Teste de disponibilidade: com o Mac dormindo, a VPS responde pelo cloud dentro da política, ou recusa os pedidos marcados como local-only.
+- Docker Desktop on the Mac is only the development environment. On the VPS, native Docker Engine runs the same compose file, so the Docker Desktop VM memory limit does not affect portability.
+- During the migration, oMLX will need to listen on the Mac's Tailscale IP, with an API key and an ACL restricted to the VPS.
+- Availability test: with the Mac asleep, the VPS answers through the cloud within the policy, or refuses requests marked as local-only.
 
-## Revisão 2026-12-08
+## Revision 2026-12-08
 
-Na fase Mac, o assistente passou a ser ligado e desligado manualmente (`make on` / `make off`): nada sobe sozinho no login, porque o Mac também é usado para trabalhos sem relação com o projeto. As mensagens enviadas ao bot com tudo desligado ficam guardadas no Telegram e são respondidas no próximo `make on`.
+In the Mac phase, the assistant is started and stopped manually (`make on` / `make off`): nothing starts on login, because the Mac is also used for work unrelated to the project. Messages sent to the bot while everything is off are kept by Telegram and answered on the next `make on`.
