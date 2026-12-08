@@ -24,8 +24,13 @@ help: ## lista os alvos
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
 
 # ---------- liga/desliga (nada sobe sozinho no login) ----------
-.PHONY: on off status
-on: omlx-start up ## liga tudo: oMLX + Hermes (mensagens pendentes do Telegram são respondidas)
+.PHONY: on off status warmup
+on: omlx-start up warmup ## liga tudo: oMLX + Hermes (mensagens pendentes do Telegram são respondidas)
+
+warmup: ## carrega o modelo e aquece o cache do prompt do Hermes (1ª resposta real ~8 s)
+	@for i in $$(seq 60); do curl -sf -o /dev/null http://127.0.0.1:8000/health && break; sleep 1; done; \
+	  curl -sf -o /dev/null http://127.0.0.1:8000/health || { echo "  oMLX não respondeu; veja make omlx-logs"; exit 1; }
+	@$(MAKE) -s omlx-load | grep -q '"status":"ok"' && echo "  pronto: modelo carregado" || { echo "  modelo não carregou; veja make omlx-logs"; exit 1; }
 
 off: down omlx-stop ## desliga tudo e libera a memória
 
@@ -51,10 +56,14 @@ omlx-service: ## instala o job do launchd em ~/.local-llm/launchd (fora de Launc
 	sed "s|__LLM_HOME__|$(LLM_HOME)|g" deploy/mac/com.local-llm.omlx.plist > $(PLIST)
 
 omlx-start: ## liga o servidor oMLX (o modelo carrega no 1º pedido)
-	@launchctl print gui/$$(id -u)/com.local-llm.omlx >/dev/null 2>&1 || launchctl bootstrap gui/$$(id -u) $(PLIST)
+	@for i in 1 2 3 4 5; do \
+	  launchctl print gui/$$(id -u)/com.local-llm.omlx >/dev/null 2>&1 && exit 0; \
+	  launchctl bootstrap gui/$$(id -u) $(PLIST) 2>/dev/null && exit 0; sleep 2; \
+	done; echo "  não consegui ligar o oMLX"; exit 1
 
 omlx-stop: ## desliga o servidor e libera toda a memória
 	@launchctl bootout gui/$$(id -u)/com.local-llm.omlx 2>/dev/null || true
+	@for i in $$(seq 15); do launchctl print gui/$$(id -u)/com.local-llm.omlx >/dev/null 2>&1 || exit 0; sleep 1; done
 
 omlx-unload: ## tira o modelo da memória, servidor continua no ar (~16 GB -> ~1 GB)
 	@curl -s -X POST -H "Authorization: Bearer $$(cat $(LLM_HOME)/omlx.key)" http://127.0.0.1:8000/v1/models/$(notdir $(MODEL_REPO))/unload; echo
