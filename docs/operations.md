@@ -2,6 +2,18 @@
 
 Rodar de dentro do repo (`cd ~/Git/local-llm`). `make help` lista tudo.
 
+## Ligar e desligar
+
+Nada sobe sozinho no login: o assistente só roda quando é ligado.
+
+| Quero… | Comando |
+|---|---|
+| Ligar tudo (oMLX + Hermes) | `make on` |
+| Desligar tudo e liberar a memória | `make off` |
+| Ver o estado | `make status` |
+
+Com tudo desligado, as mensagens enviadas ao bot ficam guardadas no Telegram (até 24 h) e são respondidas no próximo `make on`.
+
 ## Modelo local (oMLX)
 
 | Quero… | Comando | Efeito |
@@ -9,10 +21,9 @@ Rodar de dentro do repo (`cd ~/Git/local-llm`). `make help` lista tudo.
 | Ver se está no ar e se o modelo está na memória | `make omlx-status` | servidor, CARREGADO/descarregado, memória |
 | Liberar a memória agora, sem desligar | `make omlx-unload` | ~16 GB → ~1 GB; o próximo pedido recarrega (~6 s) |
 | Deixar o modelo pronto antes de usar | `make omlx-load` | carrega os 15 GB já |
-| Desligar o servidor | `make omlx-stop` | tudo liberado; volta no próximo login ou com `omlx-start` |
-| Ligar de novo | `make omlx-start` | servidor sobe sem o modelo (carrega sob demanda) |
-| Matar na hora (travou, Mac lento) | `make omlx-kill` | o launchd religa o servidor, sem o modelo |
-| Não subir mais no login | `make omlx-autostart-off` (desfazer: `omlx-autostart-on`) | |
+| Desligar só o servidor | `make omlx-stop` | tudo liberado; volta com `omlx-start` ou `make on` |
+| Ligar só o servidor | `make omlx-start` | servidor sobe sem o modelo (carrega sob demanda) |
+| Matar na hora (travou, Mac lento) | `make omlx-kill` | o launchd religa o servidor, sem o modelo; para parar de vez, `make omlx-stop` |
 | Ver o log | `make omlx-logs` | `~/.local-llm/logs/omlx.log` |
 | Painel web | http://127.0.0.1:8000/admin | só local; login com a chave em `~/.local-llm/omlx.key` |
 
@@ -22,7 +33,7 @@ Sem `make` (de qualquer pasta):
 ```sh
 pkill -KILL -x omlx-server                                   # matar
 launchctl bootout   gui/$(id -u)/com.local-llm.omlx           # desligar
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.local-llm.omlx.plist  # ligar
+launchctl bootstrap gui/$(id -u) ~/.local-llm/launchd/com.local-llm.omlx.plist  # ligar
 ```
 
 ## Agente (Hermes, Docker)
@@ -53,6 +64,6 @@ O agente só enxerga do Mac a pasta **`~/.local-llm/inbox`** (somente leitura, a
 | `~/.local-llm/hermes/` | memória, skills, sessões, cron, `config.yaml`, `.env` |
 | `~/.local-llm/omlx.key` | chave da API local do oMLX |
 | `~/.local-llm/runtime/` | Python e venv do oMLX (gerenciados pelo uv) |
-| `~/Library/LaunchAgents/com.local-llm.omlx.plist` | autostart do oMLX |
+| `~/.local-llm/launchd/com.local-llm.omlx.plist` | job do launchd do oMLX (fora de `LaunchAgents`, por isso não sobe no login) |
 
 Remover tudo: `make nuke`.

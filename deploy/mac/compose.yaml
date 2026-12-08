@@ -7,7 +7,7 @@ services:
     image: nousresearch/hermes-agent:${HERMES_TAG:-v0.23.6}
     container_name: hermes
     command: gateway run
-    restart: unless-stopped
+    restart: "no"   # liga/desliga manual: make on / make off
     volumes:
       - ${LLM_HOME:?set LLM_HOME}/hermes:/opt/data
       # Pasta que o agente pode ler (somente leitura). Nada além disso do Mac é visível.

@@ -6,7 +6,7 @@ OMLX_WHEEL   := omlx-$(OMLX_VERSION)-cp313-cp313-macosx_15_0_universal2.whl
 OMLX_SHA256  ?= 435da683ba7d7ddefff139042b8efa8a1595be99dd5788527833b7f2010c8859
 MODEL_REPO   ?= mlx-community/gemma-4-26B-A4B-it-qat-4bit
 MODEL_DIR    := $(LLM_HOME)/omlx/models/$(notdir $(MODEL_REPO))
-PLIST        := $(HOME)/Library/LaunchAgents/com.local-llm.omlx.plist
+PLIST        := $(LLM_HOME)/launchd/com.local-llm.omlx.plist
 PY           := $(LLM_HOME)/runtime/uv-tools/omlx/bin/python
 COMPOSE      := docker compose -f deploy/mac/compose.yaml
 
@@ -23,8 +23,17 @@ export HF_HUB_DISABLE_TELEMETRY := 1
 help: ## lista os alvos
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
 
+# ---------- liga/desliga (nada sobe sozinho no login) ----------
+.PHONY: on off status
+on: omlx-start up ## liga tudo: oMLX + Hermes (mensagens pendentes do Telegram são respondidas)
+
+off: down omlx-stop ## desliga tudo e libera a memória
+
+status: omlx-status ## estado do oMLX, do modelo e do Hermes
+	@s=$$(docker ps --filter name=^hermes$$ --format '{{.Status}}'); echo "  Hermes: $${s:-parado}"
+
 # ---------- oMLX + modelo (nativo, sem Homebrew) ----------
-.PHONY: omlx-install model-pull omlx-service omlx-start omlx-stop omlx-unload omlx-load omlx-kill omlx-autostart-off omlx-autostart-on omlx-logs omlx-status bench omlx-uninstall
+.PHONY: omlx-install model-pull omlx-service omlx-start omlx-stop omlx-unload omlx-load omlx-kill omlx-logs omlx-status bench omlx-uninstall
 omlx-install: ## instala oMLX (wheel oficial fixada + sha256) num venv uv isolado
 	@mkdir -p $(LLM_HOME)/runtime/dl && chmod 700 $(LLM_HOME)
 	gh release download v$(OMLX_VERSION) -R jundot/omlx -p '$(OMLX_WHEEL)' -D $(LLM_HOME)/runtime/dl --clobber
@@ -36,18 +45,16 @@ omlx-install: ## instala oMLX (wheel oficial fixada + sha256) num venv uv isolad
 model-pull: ## baixa o Gemma (~15 GB) para ~/.local-llm/omlx/models
 	uvx --from huggingface_hub hf download $(MODEL_REPO) --local-dir $(MODEL_DIR)
 
-omlx-service: ## instala o LaunchAgent (sobe no login, modelo carrega sob demanda)
-	@mkdir -p $(LLM_HOME)/bin $(LLM_HOME)/logs
+omlx-service: ## instala o job do launchd em ~/.local-llm/launchd (fora de LaunchAgents: não sobe no login)
+	@mkdir -p $(LLM_HOME)/bin $(LLM_HOME)/logs $(LLM_HOME)/launchd
 	install -m 755 scripts/omlx-run.sh $(LLM_HOME)/bin/omlx-run
 	sed "s|__LLM_HOME__|$(LLM_HOME)|g" deploy/mac/com.local-llm.omlx.plist > $(PLIST)
-	launchctl bootstrap gui/$$(id -u) $(PLIST)
 
 omlx-start: ## liga o servidor oMLX (o modelo carrega no 1º pedido)
-	-@launchctl bootstrap gui/$$(id -u) $(PLIST) 2>/dev/null
-	launchctl kickstart gui/$$(id -u)/com.local-llm.omlx
+	@launchctl print gui/$$(id -u)/com.local-llm.omlx >/dev/null 2>&1 || launchctl bootstrap gui/$$(id -u) $(PLIST)
 
-omlx-stop: ## desliga o servidor e libera toda a memória (volta no próximo login ou omlx-start)
-	-launchctl bootout gui/$$(id -u)/com.local-llm.omlx
+omlx-stop: ## desliga o servidor e libera toda a memória
+	@launchctl bootout gui/$$(id -u)/com.local-llm.omlx 2>/dev/null || true
 
 omlx-unload: ## tira o modelo da memória, servidor continua no ar (~16 GB -> ~1 GB)
 	@curl -s -X POST -H "Authorization: Bearer $$(cat $(LLM_HOME)/omlx.key)" http://127.0.0.1:8000/v1/models/$(notdir $(MODEL_REPO))/unload; echo
@@ -57,12 +64,6 @@ omlx-load: ## pré-carrega o modelo (evita a espera do 1º pedido)
 
 omlx-kill: ## emergência: mata o processo na hora (launchd religa o servidor, sem modelo)
 	-pkill -KILL -x omlx-server
-
-omlx-autostart-off: ## não subir mais no login
-	launchctl disable gui/$$(id -u)/com.local-llm.omlx
-
-omlx-autostart-on: ## voltar a subir no login
-	launchctl enable gui/$$(id -u)/com.local-llm.omlx
 
 omlx-logs: ## acompanha o log do oMLX
 	tail -f $(LLM_HOME)/logs/omlx.log
@@ -77,6 +78,7 @@ bench: ## benchmark da Fase 1 (TTFT, tok/s, tools, visão) -> stdout JSON
 omlx-uninstall: ## remove serviço e runtime do oMLX (modelos ficam em ~/.local-llm/omlx/models)
 	-launchctl bootout gui/$$(id -u)/com.local-llm.omlx
 	-rm -f $(PLIST) $(LLM_HOME)/bin/omlx-run
+	-rm -f $(HOME)/Library/LaunchAgents/com.local-llm.omlx.plist   # local antigo (antes do liga/desliga manual)
 	-uv tool uninstall omlx
 	-rm -rf $(HOME)/.omlx   # shim que o oMLX publica sozinho
 

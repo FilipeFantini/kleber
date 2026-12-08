@@ -8,8 +8,8 @@ Nada pago, nenhuma conta com escrita e nada exposto publicamente sem aprovação
 | 0 | Repo, ADRs, templates | Revisão do Filipe |
 | 1 ✅ | oMLX + Gemma no Mac, benchmark | Memória, TTFT, tok/s, tool calling e visão medidos (ver abaixo) |
 | 2 ✅ | Hermes em Docker → oMLX (só local) | Chat, tool call, visão, memória entre sessões; RAM do container medida |
-| 3 | Codex OAuth | Login, refresh, delegação de 1 tarefa; cota observada |
-| 4 | Telegram + energia do Mac | Texto, imagem e PDF do iPhone; notificação de cron |
+| 3 ⏸ | Codex OAuth (ChatGPT Go), adiada: foco no local | Login, refresh, delegação de 1 tarefa; cota observada |
+| 4 🟡 | Telegram (threads, allowlist) + liga/desliga manual (`make on/off`) | Texto ✅ (com threads); falta imagem, PDF e notificação de cron pelo iPhone |
 | 5 | Roteamento/privacidade, skill de escrita, busca web | Modos local/auto/cloud; teste de prompt injection |
 | 6 | Gmail + Calendar (somente leitura) | Fluxo agenda → rascunho de email |
 | 7 | Reavaliar VPS com dados reais | ADR 0001 revisado |
@@ -40,7 +40,7 @@ Total esperado: **~17–19 GB**. A meta de 12–15 GB do briefing original é in
 | 6 | Mecanismo de roteamento | ADR 0003 |
 | 7 | VPS 2 GB basta? | Doc oficial: 1 GB mín., 2 GB com browser. Medir com `mem_limit: 2g` na Fase 2 |
 | 8 | Ferramentas pesadas no Mac com Hermes na VPS | Só se Fase 7 escolher VPS |
-| 9 | Sono/rede/unload | Fase 4 (pmset, TTL do oMLX) |
+| 9 | Sono/rede/unload | Liga/desliga manual; `sleep 0` já ativo no pmset; unload após 15 min ocioso |
 | 10 | Desktop + Telegram na mesma instância | Fase 4 |
 | 11 | Docs locais vistos da VPS | Só se VPS |
 | 12 | Gmail/Calendar | Fase 6 |

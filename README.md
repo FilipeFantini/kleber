@@ -20,7 +20,7 @@ Raiz única: **`~/.local-llm`** (700). `make nuke` remove tudo.
 | Segredos locais | — | `~/.local-llm/omlx.key`, `hermes/.env`, `hermes/auth.json` (600) | — |
 | Este repo | — | templates e scripts, **sem segredos nem dados** | — |
 
-Fora da raiz, só: `~/Library/LaunchAgents/com.local-llm.omlx.plist` e um shim que o oMLX cria em `~/.omlx/bin` (ambos removidos por `make omlx-uninstall`). Sem Homebrew: a fórmula do oMLX puxaria `rust` e `python@3.11` para o sistema.
+Fora da raiz, só um shim que o oMLX cria em `~/.omlx/bin` (removido por `make omlx-uninstall`). O job do launchd fica em `~/.local-llm/launchd`, fora de `LaunchAgents`: nada sobe no login, liga e desliga com `make on` / `make off`. Sem Homebrew: a fórmula do oMLX puxaria `rust` e `python@3.11` para o sistema.
 
 Por que o Hermes em Docker mesmo no Mac:
 - nada de Python/Node/Chromium do Hermes no sistema;
