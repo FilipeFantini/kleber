@@ -8,9 +8,18 @@ Nothing starts on login: the assistant only runs when it is turned on.
 
 | I want to… | Command |
 |---|---|
-| Start everything (oMLX + Hermes, model preloaded) | `make on` (~10 s) |
-| Stop everything and free the memory | `make off` |
-| Check the state | `make status` |
+| Start everything (opens Docker if needed, oMLX + Hermes, model preloaded) | `kleber on` (~10 s with Docker already open) |
+| Stop everything and free the memory | `kleber off` |
+| Check the state | `kleber status` |
+
+`kleber` works from any folder and runs the matching `make` target in the repo. `kleber` with no arguments lists its commands (`on`, `off`, `status`, `logs`, `chat`, `ask`, `stats`, `backup`). It is a fixed list: destructive targets (`nuke`, `*-uninstall`) only run with `make` inside the repo.
+
+Install once with `make cli` (copies `scripts/kleber` to `~/.local-llm/bin`, with the repo path filled in; rerun after moving the repo) and add `~/.local-llm/bin` to the end of the PATH in `~/.zshrc`:
+```sh
+export PATH="$PATH:$HOME/.local-llm/bin"
+```
+
+After a reboot, `kleber on` is all it takes: nothing starts on login, and Docker Desktop is opened automatically. `kleber off` leaves Docker Desktop open.
 
 While everything is off, messages sent to the bot are kept by Telegram (for up to 24 h) and answered on the next `make on`.
 

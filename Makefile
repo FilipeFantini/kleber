@@ -24,7 +24,7 @@ help: ## list targets
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
 
 # ---------- on/off (nothing starts on login) ----------
-.PHONY: on off status warmup
+.PHONY: on off status warmup cli docker-start
 on: omlx-start up warmup ## start everything: oMLX + Hermes, model preloaded (pending Telegram messages get answered)
 
 warmup: ## preload the model (the Hermes prompt prefix comes back from the SSD cache)
@@ -35,7 +35,18 @@ warmup: ## preload the model (the Hermes prompt prefix comes back from the SSD c
 off: down omlx-stop ## stop everything and free the memory
 
 status: omlx-status ## state of oMLX, the model and Hermes
-	@s=$$(docker ps --filter name=^hermes$$ --format '{{.Status}}'); echo "  Hermes: $${s:-stopped}"
+	@s=$$(docker ps --filter name=^hermes$$ --format '{{.Status}}' 2>/dev/null); echo "  Hermes: $${s:-stopped}"
+
+cli: ## install the `kleber` command (on/off/status/... from any folder) in ~/.local-llm/bin
+	@mkdir -p $(LLM_HOME)/bin
+	@sed "s|__REPO__|$(CURDIR)|g" scripts/kleber > $(LLM_HOME)/bin/kleber && chmod 755 $(LLM_HOME)/bin/kleber
+	@echo "  installed $(LLM_HOME)/bin/kleber (rerun after moving the repo)"
+	@case ":$$PATH:" in *":$(LLM_HOME)/bin:"*) ;; *) echo '  add to ~/.zshrc: export PATH="$$PATH:$$HOME/.local-llm/bin"';; esac
+
+docker-start: ## open Docker Desktop if needed and wait for the daemon
+	@docker info >/dev/null 2>&1 || { open -a Docker && echo "  waiting for Docker..."; \
+	  for i in $$(seq 60); do docker info >/dev/null 2>&1 && exit 0; sleep 2; done; \
+	  echo "  Docker did not start in 2 min; open Docker Desktop and check it"; exit 1; }
 
 # ---------- oMLX + model (native, no Homebrew) ----------
 .PHONY: omlx-install model-pull omlx-service omlx-start omlx-stop omlx-unload omlx-load omlx-kill omlx-logs omlx-status bench omlx-uninstall
@@ -99,11 +110,12 @@ hermes-init: ## create ~/.local-llm/hermes and render config/.env from the templ
 hermes-setup: ## interactive Hermes wizard (with the gateway running)
 	docker exec -it -u hermes hermes hermes setup
 
-up: ## start the Hermes gateway
+up: docker-start ## start the Hermes gateway (opens Docker Desktop if needed)
 	$(COMPOSE) up -d
 
-down: ## stop the gateway
-	$(COMPOSE) down
+down: ## stop the gateway (no-op when Docker is not running)
+	@docker info >/dev/null 2>&1 || { echo "  Docker not running: Hermes already stopped"; exit 0; }; \
+	  $(COMPOSE) down
 
 restart: ## restart the gateway (rereads config.yaml/.env)
 	$(COMPOSE) restart
@@ -133,6 +145,8 @@ stats: ## memory of the container, oMLX and the system
 	-@p=$$(pgrep -x omlx-server) && footprint -p $$p | head -2 | tail -1
 	@sysctl -n vm.swapusage; memory_pressure | tail -1
 
-nuke: omlx-uninstall hermes-uninstall ## remove EVERYTHING, including models and data (asks for confirmation)
+nuke: ## remove EVERYTHING, including models and data (asks for confirmation first)
 	@read -p "Delete all of $(LLM_HOME) (models, memory, secrets)? [type DELETE] " a; \
-	  [ "$$a" = DELETE ] && rm -rf $(LLM_HOME) && echo removed || echo cancelled
+	  if [ "$$a" = DELETE ]; then \
+	    $(MAKE) -s omlx-uninstall hermes-uninstall && rm -rf $(LLM_HOME) && echo removed; \
+	  else echo cancelled; fi

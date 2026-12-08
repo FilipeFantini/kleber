@@ -1,0 +1,24 @@
+#!/bin/sh
+# kleber: everyday commands of the repo Makefile, from any folder.
+# Installed by `make cli` (the repo path is filled in at install time).
+# Only a fixed list of targets: destructive ones (nuke, *-uninstall) stay behind `make` inside the repo.
+REPO="__REPO__"
+
+case "$1" in
+  on|off|status|logs|chat|ask|stats|backup) exec make -s -C "$REPO" "$@" ;;
+  ""|help|-h|--help) status=0 ;;
+  *) echo "kleber: unknown command '$1'" >&2; status=2 ;;
+esac
+
+cat <<USAGE
+usage: kleber <command>
+  on       start everything (opens Docker if needed, loads the model)
+  off      stop everything and free the memory
+  status   state of oMLX, the model and Hermes
+  logs     follow the gateway log
+  chat     interactive chat in the terminal
+  ask      one-off question: kleber ask Q="..."
+  stats    memory of the container, oMLX and the system
+  backup   snapshot of ~/.local-llm/hermes
+USAGE
+exit $status

@@ -38,4 +38,4 @@ The initial goal was to have the agent "in the palm of the hand" even with the M
 
 ## Revision 2026-12-08
 
-In the Mac phase, the assistant is started and stopped manually (`make on` / `make off`): nothing starts on login, because the Mac is also used for work unrelated to the project. Messages sent to the bot while everything is off are kept by Telegram and answered on the next `make on`.
+In the Mac phase, the assistant is started and stopped manually (`kleber on` / `kleber off`, a thin wrapper over `make on` / `make off` that also opens Docker Desktop): nothing starts on login, because the Mac is also used for work unrelated to the project. Messages sent to the bot while everything is off are kept by Telegram and answered on the next `make on`.
