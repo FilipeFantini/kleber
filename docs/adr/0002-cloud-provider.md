@@ -24,3 +24,8 @@ O cloud é **reserva**, não o motor: o projeto existe para extrair o máximo do
 - Bug conhecido: `SSL: UNEXPECTED_EOF_WHILE_READING` no device login com OpenSSL 3.5+ (workaround via `OPENSSL_CONF`).
 
 Nada de upgrade, API paga ou créditos sem aprovação explícita.
+
+## Revisão 2026-12-08
+
+O Filipe vai trocar o Plus pelo **ChatGPT Go** (não quer duas assinaturas de ~20 €). A ajuda da OpenAI lista o Go com acesso ao Codex, mas com "acesso limitado". O Codex Cloud talvez não esteja incluído; o Hermes não depende dele, porque usa o backend do Codex via OAuth.
+Consequências: cota bem menor, o que reforça a ADR 0003 (o cloud é exceção). A validar na Fase 3, já no Go: login, modelos disponíveis e cota real. A Fase 3 fica adiada; o foco agora é exercitar só o modelo local.

@@ -5,3 +5,5 @@ auth.json
 *.key
 .DS_Store
 docs/results/raw/
+__pycache__/
+*.pyc
