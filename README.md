@@ -1,10 +1,10 @@
-# local-llm
+# kleber
 
 Assistente pessoal local-first: **Hermes Agent** (orquestração) + **oMLX** servindo
 **Gemma 4 26B-A4B QAT 4-bit** no MacBook Air M5, com escalonamento controlado para um
-modelo cloud via assinatura (Codex OAuth) e acesso pelo iPhone via Telegram.
+modelo cloud via assinatura do ChatGPT (Codex OAuth) e acesso pelo iPhone via Telegram.
 
-Status: **Fase 2 concluída — Hermes (Docker) usando o Gemma local.** Comandos do dia a dia: [docs/operations.md](docs/operations.md). Ver [docs/plan.md](docs/plan.md) e [docs/results/](docs/results/).
+Status: **Fases 1–2 concluídas; Telegram no ar (Fase 4 em andamento).** Liga e desliga com `make on` / `make off`. Comandos do dia a dia: [docs/operations.md](docs/operations.md). Ver [docs/plan.md](docs/plan.md) e [docs/results/](docs/results/).
 
 ## Princípio de isolamento
 

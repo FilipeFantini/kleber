@@ -1,6 +1,6 @@
 # Hermes Agent no Mac (Docker Desktop). Inferência fica no host (oMLX nativo).
 # Dados: ${LLM_HOME}/hermes  ->  /opt/data  (HERMES_HOME da imagem oficial)
-name: local-llm
+name: kleber
 
 services:
   hermes:

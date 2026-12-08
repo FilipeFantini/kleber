@@ -1,6 +1,6 @@
 # Operação — comandos do dia a dia
 
-Rodar de dentro do repo (`cd ~/Git/local-llm`). `make help` lista tudo.
+Rodar de dentro do repo (`cd ~/Git/kleber`). `make help` lista tudo.
 
 ## Ligar e desligar
 
