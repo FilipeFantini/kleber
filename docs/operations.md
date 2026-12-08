@@ -48,6 +48,8 @@ launchctl bootstrap gui/$(id -u) ~/.local-llm/launchd/com.local-llm.omlx.plist  
 | Container memory, oMLX memory and swap | `make stats` |
 | Backup (memory, skills, cron, config, secrets) | `make backup` → `~/.local-llm/backups/` |
 
+Reminders ("remind me in 20 min to …") are delivered as `⏰ <text>` by a script, without the model, so they arrive exactly as written. They are a convenience, not something to rely on for critical reminders: creating them still depends on the model calling the tool, and nothing fires while the assistant is off.
+
 The only Mac folder the agent can see is **`~/.local-llm/inbox`** (read-only, mounted as `/inbox`). To have it read a file, copy the file there.
 
 ## Performance: what to expect

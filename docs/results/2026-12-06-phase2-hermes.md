@@ -69,3 +69,14 @@ The first reminder from Telegram ("remind me in 5 min to drink water") was creat
 Fix: a rule in `SOUL.md` (template in `config/hermes/SOUL.md`) telling the agent to call `cronjob_manage` with a prompt that is an explicit delivery instruction ("Send the user this reminder as your entire reply: …") and to confirm only after the tool call succeeds. Without the tool name, the model once replied "reminder set" without calling any tool. With the rule, a test reminder was created correctly and delivered its text (`response_silent: false`).
 
 Follow-up the same day, from Telegram: the agent stored the prompt as "Lembre o Filipe de cortar as unhas." instead of the prescribed shape. At run time the cron session read it as a request to schedule a reminder, found no `cronjob_manage` tool (cron sessions do not get it) and delivered an error message. A second `SOUL.md` rule for run time ("if the job mentions a reminder, it is due now; reply only with ⏰ + text") was present in the cron session's system prompt and was still ignored. Gemma also sometimes wraps the call in a bogus `tool_call` tool and loses the `action` argument. Conclusion: prompt rules alone do not make reminders reliable with this model. `cron.wrap_response: false` was set so delivered output comes without the "Cronjob Response" header and footer.
+
+## 2026-12-08: deterministic reminders via a `pre_tool_call` hook
+
+`config/hermes/hooks/reminder_hook.py` runs before every `cronjob_manage` call. When a create call looks like a reminder (an explicit reminder phrase or ⏰, or, for one-shot schedules, a short prompt without a task verb), it writes a one-line script that prints `⏰ <text>` and switches the job to `no_agent`. Prompts with task verbs ("check X and let me know", "search Y and send it") still go through the agent.
+
+| Measure | Before (agent run) | After (`no_agent` script) |
+|---|---|---|
+| Delivered text | depended on the model (`[SILENT]`, error messages) | exactly `⏰ Tirar a roupa da máquina` |
+| Cost per reminder | 21–32K prompt tokens, ~14 s of the model | none |
+
+Creating the job still depends on Gemma calling the tool; when that call fails, the error shows up in the chat right away.

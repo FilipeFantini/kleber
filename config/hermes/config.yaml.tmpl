@@ -44,3 +44,11 @@ platform_toolsets:
 # Deliver cron output as plain text, without the "Cronjob Response" header and footer.
 cron:
   wrap_response: false
+
+# Reminders become deterministic deliveries (no LLM at run time). See config/hermes/hooks/reminder_hook.py.
+hooks:
+  pre_tool_call:
+    - matcher: cronjob_manage
+      command: python3 /opt/data/kleber/reminder_hook.py
+      timeout: 10
+hooks_auto_accept: true
