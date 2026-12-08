@@ -40,3 +40,7 @@ platform_toolsets:
   cli: &tools [clarify, code_execution, connections, cronjob, delegation, file, memory,
                session_search, skills, terminal, todo, vision, web]
   telegram: *tools
+
+# Deliver cron output as plain text, without the "Cronjob Response" header and footer.
+cron:
+  wrap_response: false
