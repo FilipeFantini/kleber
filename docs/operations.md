@@ -64,6 +64,7 @@ The only Mac folder the agent can see is **`~/.local-llm/inbox`** (read-only, mo
 |---|---|
 | `~/.local-llm/omlx/` | model, SSD KV cache (max 10 GB), oMLX settings |
 | `~/.local-llm/hermes/` | memory, skills, sessions, cron, `config.yaml`, `.env` |
+| `~/.local-llm/hermes/skills/personal/` | private skills (e.g. the owner's writing style); installed by hand, never in the repo |
 | `~/.local-llm/omlx.key` | local oMLX API key |
 | `~/.local-llm/runtime/` | Python and the oMLX venv (managed by uv) |
 | `~/.local-llm/launchd/com.local-llm.omlx.plist` | oMLX launchd job (outside `LaunchAgents`, which is why it does not start on login) |
