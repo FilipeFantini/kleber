@@ -5,7 +5,7 @@ Nada pago, nenhuma conta com escrita e nada exposto publicamente sem aprovação
 
 | Fase | Entrega | Gate |
 |---|---|---|
-| 0 | Repo, ADRs, templates | Revisão do Filipe |
+| 0 | Repo, ADRs, templates | Revisão |
 | 1 ✅ | oMLX + Gemma no Mac, benchmark | Memória, TTFT, tok/s, tool calling e visão medidos (ver abaixo) |
 | 2 ✅ | Hermes em Docker → oMLX (só local) | Chat, tool call, visão, memória entre sessões; RAM do container medida |
 | 3 ⏸ | Codex OAuth (ChatGPT Go), adiada: foco no local | Login, refresh, delegação de 1 tarefa; cota observada |

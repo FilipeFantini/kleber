@@ -4,23 +4,23 @@ Status: **aceito** · 2026-12-06
 
 ## Requisitos que mais pesam
 
-Gateway Telegram nativo, cron, memória persistente, skills, OAuth de assinatura ChatGPT, endpoint local OpenAI-compatible, imagem Docker arm64 leve o bastante para 2 GB, controle real de ferramentas/aprovações.
+Gateway do Telegram nativo, cron, memória persistente, skills, OAuth da assinatura do ChatGPT, endpoint local compatível com a API da OpenAI, imagem Docker arm64 leve o bastante para 2 GB e controle real de ferramentas e aprovações.
 
 ## Opções
 
 | Opção | Prós | Contras |
 |---|---|---|
-| **Hermes Agent** | Tudo acima nativo; skills no formato agentskills (a skill `filipe-writing` é `SKILL.md`, entra sem conversão); `fallback_providers`, `auxiliary.*` e `delegation` separados (dá para garantir local-only por config); imagem oficial arm64; oMLX tem integração `omlx launch hermes` | Mínimo de 64K de contexto fixo; projeto muito rápido (releases quase diárias, regressões reportadas) → precisa fixar versão; superfície grande |
-| OpenClaw | Ecossistema maior | Node, mais pesado; histórico de segurança pior (auditoria jan/2026: 512 vulnerabilidades, 8 críticas; skills maliciosas no marketplace); sandbox desligada por padrão |
-| Próprio (Pydantic AI / LangGraph + bot Telegram) | Controle total, mínimo | Reimplementar memória, cron, gateway, aprovações, compressão — meses de trabalho para chegar no que o Hermes já tem |
-| Open WebUI / LibreChat | UI boa via Tailscale | São interfaces de chat, não agentes com cron/memória/gateway |
+| **Hermes Agent** | Tudo acima é nativo. As skills seguem o formato agentskills (uma skill em `SKILL.md` entra sem conversão). `fallback_providers`, `auxiliary.*` e `delegation` são separados, o que permite garantir o local-only por configuração. Tem imagem oficial arm64, e o oMLX tem integração própria (`omlx launch hermes`) | Mínimo de 64K de contexto fixo. O projeto anda muito rápido (releases quase diárias, com regressões reportadas), então a versão precisa ser fixada. Superfície grande |
+| OpenClaw | Ecossistema maior | Node e mais pesado. Histórico de segurança pior (auditoria de jan/2026: 512 vulnerabilidades, 8 críticas; skills maliciosas no marketplace). Sandbox desligada por padrão |
+| Próprio (Pydantic AI / LangGraph + bot do Telegram) | Controle total, mínimo | Seria preciso reimplementar memória, cron, gateway, aprovações e compressão, ou seja, meses de trabalho para chegar no que o Hermes já entrega |
+| Open WebUI / LibreChat | Boa interface via Tailscale | São interfaces de chat, não agentes com cron, memória e gateway |
 
 ## Decisão
 
-Hermes, com custo de saída baixo por construção: modelo atrás de endpoint OpenAI-compatible, skills em formato aberto, dados num único diretório.
+Hermes. O custo de saída é baixo por construção: o modelo fica atrás de um endpoint compatível com a OpenAI, as skills estão num formato aberto e os dados ficam num único diretório.
 
 ## Mitigações
 
-- Fixar a tag da imagem (`X.Y.Z`), nunca `latest`; atualizar deliberadamente com `make backup` antes.
-- Revisar qualquer plugin/skill de terceiro antes de instalar.
-- Reavaliar se o mínimo de 64K ou regressões travarem o uso local.
+- A tag da imagem é fixada (`vX.Y.Z`), nunca `latest`, e a atualização é feita de forma deliberada, sempre com `make backup` antes.
+- Qualquer plugin ou skill de terceiros é revisado antes da instalação.
+- A escolha será reavaliada se o mínimo de 64K ou as regressões travarem o uso local.
