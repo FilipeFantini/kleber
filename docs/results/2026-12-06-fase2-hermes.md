@@ -1,6 +1,6 @@
 # Fase 2 — Hermes v0.23.6 (Docker) → oMLX local
 
-Data: 2026-12-06 · na tomada · Docker Desktop com VM de 4 GB (compartilhada com um SQL Server)
+Data: 2026-12-06 · na tomada · Docker Desktop com VM de 4 GB (compartilhada com outros containers)
 
 ## Resultado: ✅ gate aprovado
 
@@ -38,7 +38,7 @@ Data: 2026-12-06 · na tomada · Docker Desktop com VM de 4 GB (compartilhada co
 
 ## 2026-12-08 — memory guard `balanced` → `aggressive`
 
-Com o Edge aberto (~7,5 GB) e a VM do Docker (~4,7 GB), o `balanced` calculou um teto de 13,98 GB e recusou o modelo (15,26 GB): HTTP 507 para o Hermes.
+Com um navegador pesado aberto (~7,5 GB) e a VM do Docker (~4,7 GB), o `balanced` calculou um teto de 13,98 GB e recusou o modelo (15,26 GB): HTTP 507 para o Hermes.
 Com `aggressive` (reserva de 1,5–4 GB; pode comprimir metade da memória ativa dos outros apps), o modelo carregou com tudo aberto:
 
 | Medida | Valor |
