@@ -43,7 +43,7 @@ O agente só enxerga do Mac a pasta **`~/.local-llm/inbox`** (somente leitura, a
 
 - Na tomada: ~43 tokens/s; primeira resposta de uma sessão nova em ~10 s; as seguintes, mais rápidas (cache de prefixo).
 - Na bateria com **Modo de Pouca Energia**: ~2,5× mais lento.
-- O modelo usa 16–18 GB. Se o Mac ficar lento: `make omlx-unload`.
+- O modelo usa 16–18 GB. A proteção de memória do oMLX está em `aggressive`: carrega mesmo com navegador e Docker abertos, comprimindo a memória dos outros apps. Se o Mac ficar lento: `make omlx-unload`.
 
 ## Onde fica cada coisa
 

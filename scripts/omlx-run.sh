@@ -12,4 +12,4 @@ exec "$L/bin/omlx" serve \
   --paged-ssd-cache-dir "$L/omlx/cache" \
   --paged-ssd-cache-max-size 10GB \
   --no-hf-cache \
-  --memory-guard balanced
+  --memory-guard aggressive

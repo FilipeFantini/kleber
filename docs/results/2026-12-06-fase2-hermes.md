@@ -35,3 +35,17 @@ Data: 2026-12-06 · na tomada · Docker Desktop com VM de 4 GB (compartilhada co
 - Aviso cosmético em todo comando: `install out of sync (pnpm…)`. Vem da imagem oficial e é filtrado nos alvos do Makefile.
 - O Hermes avisa que `context_length: 65536` sobrescreve os 256K anunciados. É intencional: é o `max_context_window` configurado no oMLX.
 - Ainda falta: PDF (Fase 2b, junto com a skill de documentos) e o backend da ferramenta `web` (Fase 5).
+
+## 2026-12-08 — memory guard `balanced` → `aggressive`
+
+Com o Edge aberto (~7,5 GB) e a VM do Docker (~4,7 GB), o `balanced` calculou um teto de 13,98 GB e recusou o modelo (15,26 GB): HTTP 507 para o Hermes.
+Com `aggressive` (reserva de 1,5–4 GB; pode comprimir metade da memória ativa dos outros apps), o modelo carregou com tudo aberto:
+
+| Medida | Valor |
+|---|---|
+| Swap após carregar + 2 pedidos | 273 MB |
+| Memória livre (memory_pressure) | 28% |
+| Pedido frio após reiniciar o oMLX (bateria, Pouca Energia) | 29 s |
+| Pedido seguinte (cache de prefixo) | 8 s |
+
+Se o Mac ficar lento: `make omlx-unload`. Para voltar: trocar o tier em `scripts/omlx-run.sh` e em `~/.local-llm/omlx/settings.json`.
