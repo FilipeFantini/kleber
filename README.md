@@ -17,6 +17,7 @@ Single root: **`~/.local-llm`** (700). `make nuke` removes everything.
 | Python + oMLX | native (Metal); pinned official wheel (sha256) in a `uv` venv; its own launchd job | `~/.local-llm/runtime/`, `~/.local-llm/bin/` | `make omlx-uninstall` |
 | Model + SSD KV cache + settings | — | `~/.local-llm/omlx/` (`--base-path`) | `rm -rf ~/.local-llm/omlx` |
 | Hermes Agent | Docker container (`deploy/mac/compose.yaml`) | `~/.local-llm/hermes/` (memory, skills, cron, config, secrets) | `make hermes-uninstall` |
+| Coding worker (Pi) | Native, started by T3 Code or `kleber-pi` | `~/.local-llm/coding/` | `rm -rf ~/.local-llm/coding ~/.local-llm/bin/kleber-pi` |
 | Local secrets | — | `~/.local-llm/omlx.key`, `hermes/.env`, `hermes/auth.json` (600) | — |
 | This repo | — | templates and scripts, **no secrets and no data** | — |
 

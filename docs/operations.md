@@ -67,6 +67,21 @@ The only Mac folder the agent can see is **`~/.local-llm/inbox`** (read-only, mo
 - On battery with **Low Power Mode**: ~2.5× slower.
 - The model uses 16–18 GB. The oMLX memory guard is set to `aggressive`: it loads even with a browser and Docker open, by compressing the memory of other apps. If the Mac gets slow: `make omlx-unload`.
 
+## Coding worker (Pi + Qwen4)
+
+The worker that implements code for the repos (ADR 0005). It runs Qwen4, not Gemma, and the two models do not fit in memory together: use the worker with Hermes off, or expect oMLX to refuse the second model.
+
+| I want to… | Command |
+|---|---|
+| Install or update Pi (pinned) | `make coding-install` |
+| Download the model (~29 GB, pinned) | `make model-pull MODEL_REPO=mlx-community/Qwen4-35B-A3B-oQ3e-mtp MODEL_REVISION=95e250a45e26d247056b33964ccea908bc3ac1cf` |
+| Run a task by hand in a repo | `kleber-pi -p "<task>"` (uses Qwen4 by default) |
+| Use it from T3 Code | provider **Pi (local)**, model `omlx/Qwen4-35B-A3B-oQ3e-mtp` |
+
+Qwen4 needs these settings in `~/.local-llm/omlx/model_settings.json` (or the oMLX admin page): Trust Remote Code on (its tokenizer is Python shipped with the model, identical to the official Qwen repository), SSD n-gram offload on, 4-bit TurboQuant KV cache, thinking budget 4,096 tokens, preserve thinking off. Without the last three, a long session is aborted by the memory guard at about 48K tokens. oMLX needs its `grammar` extra, which `make omlx-install` already includes.
+
+Task specs, raw outputs and timings live in `~/.local-llm/coding/tasks/`; Pi sessions in `~/.local-llm/coding/pi/agent/sessions/`.
+
 ## Where everything lives
 
 | Path | Contents |

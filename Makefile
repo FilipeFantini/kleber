@@ -54,12 +54,12 @@ omlx-install: ## install oMLX (pinned official wheel + sha256) in an isolated uv
 	@mkdir -p $(LLM_HOME)/runtime/dl && chmod 700 $(LLM_HOME)
 	gh release download v$(OMLX_VERSION) -R jundot/omlx -p '$(OMLX_WHEEL)' -D $(LLM_HOME)/runtime/dl --clobber
 	echo "$(OMLX_SHA256)  $(LLM_HOME)/runtime/dl/$(OMLX_WHEEL)" | shasum -a 256 -c
-	uv tool install --force --python 3.13 --managed-python $(LLM_HOME)/runtime/dl/$(OMLX_WHEEL)
+	uv tool install --force --python 3.13 --managed-python "$(LLM_HOME)/runtime/dl/$(OMLX_WHEEL)[grammar]"   # grammar: xgrammar, needed by the Qwen4 tokenizer
 	uv cache clean
 	@test -s $(LLM_HOME)/omlx.key || (umask 077; openssl rand -hex 32 > $(LLM_HOME)/omlx.key)
 
-model-pull: ## download Gemma (~15 GB) to ~/.local-llm/omlx/models
-	uvx --from huggingface_hub hf download $(MODEL_REPO) --local-dir $(MODEL_DIR)
+model-pull: ## download Gemma (~15 GB) to ~/.local-llm/omlx/models (another model: MODEL_REPO=... MODEL_REVISION=<sha>)
+	uvx --from huggingface_hub hf download $(MODEL_REPO) $(if $(MODEL_REVISION),--revision $(MODEL_REVISION)) --local-dir $(MODEL_DIR)
 
 omlx-service: ## install the launchd job in ~/.local-llm/launchd (outside LaunchAgents: no start on login)
 	@mkdir -p $(LLM_HOME)/bin $(LLM_HOME)/logs $(LLM_HOME)/launchd
@@ -134,6 +134,21 @@ hermes: ## any subcommand: make hermes A="tools list"
 
 hermes-uninstall: ## remove container and image (data stays in ~/.local-llm/hermes)
 	-$(COMPOSE) down --rmi all
+
+# ---------- Coding worker (ADR 0005): Pi pointed at oMLX, implements code with Qwen4 ----------
+PI_VERSION       ?= 1.7.0
+CODING           := $(LLM_HOME)/coding
+NPM_LOCAL        := npm_config_cache=$(LLM_HOME)/runtime/npm-cache npm install --ignore-scripts --no-fund --no-audit --save-exact
+
+.PHONY: coding-install pi-install
+coding-install: pi-install ## install the coding worker (ADR 0005)
+
+pi-install: ## Pi (pinned) in ~/.local-llm/coding/pi -> ~/.local-llm/bin/kleber-pi
+	@mkdir -p $(CODING)/pi/agent $(LLM_HOME)/bin
+	$(NPM_LOCAL) --prefix $(CODING)/pi @earendil-works/pi-coding-agent@$(PI_VERSION)
+	sed "s|__LLM_HOME__|$(LLM_HOME)|g" config/coding/pi-models.json > $(CODING)/pi/agent/models.json
+	cp config/coding/pi-settings.json $(CODING)/pi/agent/settings.json
+	sed "s|__LLM_HOME__|$(LLM_HOME)|g" scripts/pi-run.sh > $(LLM_HOME)/bin/kleber-pi && chmod 755 $(LLM_HOME)/bin/kleber-pi
 
 # ---------- Operations ----------
 .PHONY: backup stats nuke

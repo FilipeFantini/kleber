@@ -1,0 +1,43 @@
+{
+  "providers": {
+    "omlx": {
+      "baseUrl": "http://127.0.0.1:8000/v1",
+      "api": "openai-completions",
+      "apiKey": "!cat __LLM_HOME__/omlx.key",
+      "models": [
+        {
+          "id": "gemma-4-26B-A4B-it-qat-4bit",
+          "name": "Gemma 4 26B-A4B (local)",
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 65536,
+          "maxTokens": 16384,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
+        },
+        {
+          "id": "Qwen4-35B-A3B-oQ3e-mtp",
+          "name": "Qwen4 35B-A3B oQ3e (local)",
+          "input": [
+            "text",
+            "image"
+          ],
+          "contextWindow": 32768,
+          "maxTokens": 16384,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          }
+        }
+      ]
+    }
+  }
+}
