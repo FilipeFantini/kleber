@@ -4,7 +4,8 @@ LLM_HOME     ?= $(HOME)/.local-llm
 OMLX_VERSION ?= 0.8.5
 OMLX_WHEEL   := omlx-$(OMLX_VERSION)-cp313-cp313-macosx_15_0_universal2.whl
 OMLX_SHA256  ?= 435da683ba7d7ddefff139042b8efa8a1595be99dd5788527833b7f2010c8859
-MODEL_REPO   ?= mlx-community/gemma-4-26B-A4B-it-qat-4bit
+MODEL_REPO   ?= mlx-community/Qwen4-35B-A3B-oQ3e-mtp
+MODEL_REVISION ?= 95e250a45e26d247056b33964ccea908bc3ac1cf
 MODEL_DIR    := $(LLM_HOME)/omlx/models/$(notdir $(MODEL_REPO))
 PLIST        := $(LLM_HOME)/launchd/com.local-llm.omlx.plist
 PY           := $(LLM_HOME)/runtime/uv-tools/omlx/bin/python
@@ -58,7 +59,7 @@ omlx-install: ## install oMLX (pinned official wheel + sha256) in an isolated uv
 	uv cache clean
 	@test -s $(LLM_HOME)/omlx.key || (umask 077; openssl rand -hex 32 > $(LLM_HOME)/omlx.key)
 
-model-pull: ## download Gemma (~15 GB) to ~/.local-llm/omlx/models (another model: MODEL_REPO=... MODEL_REVISION=<sha>)
+model-pull: ## download the model (Qwen4, ~29 GB, pinned revision) to ~/.local-llm/omlx/models
 	uvx --from huggingface_hub hf download $(MODEL_REPO) $(if $(MODEL_REVISION),--revision $(MODEL_REVISION)) --local-dir $(MODEL_DIR)
 
 omlx-service: ## install the launchd job in ~/.local-llm/launchd (outside LaunchAgents: no start on login)

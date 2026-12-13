@@ -11,7 +11,7 @@ import argparse, base64, json, os, subprocess, time, urllib.request
 
 BASE = os.environ.get("OMLX_URL", "http://127.0.0.1:8000/v1")
 KEY = open(os.path.expanduser("~/.local-llm/omlx.key")).read().strip()
-MODEL = os.environ.get("OMLX_MODEL", "gemma-4-26B-A4B-it-qat-4bit")
+MODEL = os.environ.get("OMLX_MODEL", "Qwen4-35B-A3B-oQ3e-mtp")
 
 TOOLS = [{
     "type": "function",

@@ -28,8 +28,8 @@ While everything is off, messages sent to the bot are kept by Telegram (for up t
 | I want to… | Command | Effect |
 |---|---|---|
 | Check whether it is up and the model is in memory | `make omlx-status` | server, LOADED/unloaded, memory |
-| Free the memory now, without stopping | `make omlx-unload` | ~16 GB → ~1 GB; the next request reloads it (~6 s) |
-| Have the model ready before using it | `make omlx-load` | loads the 15 GB right away |
+| Free the memory now, without stopping | `make omlx-unload` | ~18 GB → ~1 GB; the next request reloads it (~6 s) |
+| Have the model ready before using it | `make omlx-load` | loads the model right away |
 | Stop only the server | `make omlx-stop` | everything freed; comes back with `omlx-start` or `make on` |
 | Start only the server | `make omlx-start` | server comes up without the model (loads on demand) |
 | Kill it now (hung, Mac slow) | `make omlx-kill` | launchd restarts the server without the model; to stop it for good, `make omlx-stop` |
@@ -63,18 +63,18 @@ The only Mac folder the agent can see is **`~/.local-llm/inbox`** (read-only, mo
 
 ## Performance: what to expect
 
-- On AC power: ~43 tokens/s. After `make on`, the first answer takes ~10 s: the model is preloaded and the Hermes prompt prefix comes back from the SSD cache. Later answers are faster.
+- On AC power: 40 to 55 tokens/s. After `make on`, the first answer takes ~10 s: the model is preloaded and the Hermes prompt prefix comes back from the SSD cache. Later answers are faster.
 - On battery with **Low Power Mode**: ~2.5× slower.
-- The model uses 16–18 GB. The oMLX memory guard is set to `aggressive`: it loads even with a browser and Docker open, by compressing the memory of other apps. If the Mac gets slow: `make omlx-unload`.
+- The model uses 18 GB, up to ~21 GB with a very long prompt (121K tokens measured). The oMLX memory guard is set to `aggressive`: it loads even with a browser and Docker open, by compressing the memory of other apps. If the Mac gets slow: `make omlx-unload`.
 
 ## Coding worker (Pi + Qwen4)
 
-The worker that implements code for the repos (ADR 0005). It runs Qwen4, not Gemma, and the two models do not fit in memory together: use the worker with Hermes off, or expect oMLX to refuse the second model.
+The worker that implements code for the repos (ADR 0005). It uses the same model as Hermes, so both can be on at once; they then share the GPU and each one slows the other.
 
 | I want to… | Command |
 |---|---|
 | Install or update Pi (pinned) | `make coding-install` |
-| Download the model (~29 GB, pinned) | `make model-pull MODEL_REPO=mlx-community/Qwen4-35B-A3B-oQ3e-mtp MODEL_REVISION=95e250a45e26d247056b33964ccea908bc3ac1cf` |
+| Download the model (~29 GB, pinned) | `make model-pull` |
 | Run a task by hand in a repo | `kleber-pi -p "<task>"` (uses Qwen4 by default) |
 | Use it from T3 Code | provider **Pi (local)**, model `omlx/Qwen4-35B-A3B-oQ3e-mtp` |
 

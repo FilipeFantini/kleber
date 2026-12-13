@@ -1,7 +1,7 @@
 # kleber
 
 A local-first personal assistant: **Hermes Agent** (orchestration) + **oMLX** serving
-**Gemma 4 26B-A4B QAT 4-bit** on a MacBook Air M5, with controlled escalation to a
+**Qwen4-35B-A3B (oQ3e)** on a MacBook Air M5 (Gemma 4 until 2026-12-13, ADR 0006), with controlled escalation to a
 cloud model through a ChatGPT subscription (Codex OAuth) and access from the iPhone via Telegram.
 
 Status: **Phases 1–2 done; Telegram is live (Phase 4 in progress).** Start and stop with `kleber on` / `kleber off` from any folder (or `make on` / `make off` in the repo). Day-to-day commands: [docs/operations.md](docs/operations.md). See also [docs/plan.md](docs/plan.md) and [docs/results/](docs/results/).

@@ -6,7 +6,7 @@ Status: **accepted: Pi with Qwen4-35B-A3B (bake-off in `docs/results/2026-12-13-
 
 On the Claude Pro plan, an Opus session that delegates to subagents (even Sonnet ones) reaches the 5-hour usage limit well before the window ends. The bulk of those tokens is spent while implementing: reading files, editing, running tests and fixing. Planning and reviewing are comparatively small.
 
-The goal is not to drop the subscription but to make it last longer, accepting slower turnaround. The local Gemma (Phases 1–2) already serves Hermes through oMLX, so the same endpoint can serve a coding agent at no extra cost.
+The goal is not to drop the subscription but to make it last longer, accepting slower turnaround. A local model (Gemma at the time, Phases 1–2) already served Hermes through oMLX, so the same endpoint can serve a coding agent at no extra cost.
 
 ## Pattern
 
@@ -34,7 +34,7 @@ Orchestration runs in **T3 Code**: Opus plans and calls `delegate_task` for the 
 
 The bake-off settled two things:
 
-- **Model: Qwen4-35B-A3B oQ3e**, not Gemma. Gemma had no task accepted on the first pass in four runs; Qwen4 had four of four. Gemma stays as Hermes' model.
+- **Model: Qwen4-35B-A3B oQ3e**, not Gemma. Gemma had no task accepted on the first pass in four runs; Qwen4 had four of four. Hermes moved to Qwen4 too afterwards (ADR 0006).
 - **Harness: Pi**, not OpenCode. With Qwen4, Pi finished each task in about 3 minutes against 5 to 13 for OpenCode, with a quarter of the prompt tokens on the longer task. OpenCode was uninstalled and its target, config and wrapper removed.
 
 Qwen4 needs its own oMLX settings to fit next to everyday apps on 32 GB: 4-bit KV cache, a 4,096-token reasoning cap per call, earlier reasoning dropped from the history, and a 32K context declared to the worker. Without them a long session was aborted by the oMLX memory guard at about 48K tokens.
@@ -88,5 +88,4 @@ The baseline is the same kind of task done by Sonnet alone. If the pattern does 
 
 - A new component next to Hermes: Hermes is the personal assistant; the coding worker serves the repos. Both share oMLX and the single loaded model, so concurrent use slows both.
 - Worker runs need RAM for the model (18 GB plus the KV cache) on top of the editor and build tools.
-- Gemma and Qwen4 do not fit in memory together, so Hermes and the coding worker are not used at the same time; switching costs one model load (about 6 s).
 - The planner has to write tighter specs than it would for itself; that effort counts as cloud usage.

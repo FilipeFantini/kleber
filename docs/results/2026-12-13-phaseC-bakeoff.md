@@ -57,3 +57,5 @@ Tuning for the two last runs, after the memory abort: KV cache quantized to 4 bi
 
 - **Model for the coding worker: Qwen4-35B-A3B oQ3e.** Four of four runs accepted on the first pass, against none of four for Gemma. Gemma stays as Hermes' model; the two are not loaded together (oMLX refuses the second load), so the worker and Hermes are not used at the same time. Moving Hermes to Qwen4 would need its own test (tools, vision, Portuguese).
 - **Harness: Pi.** With the same model and the same acceptance, Pi took 183 s and 170 s against OpenCode's 325 s and 764 s, and on task B used a quarter of the prompt tokens. Its silent stop on an empty model turn was seen only with Gemma; the reviewer reruns every check anyway. OpenCode is removed.
+
+Later the same day Hermes was moved to Qwen4 as well and Gemma was removed: see `2026-12-13-hermes-qwen4.md` and ADR 0006.
