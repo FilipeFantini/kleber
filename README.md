@@ -4,7 +4,7 @@ A local-first personal assistant: **Hermes Agent** (orchestration) + **oMLX** se
 **Qwen4-35B-A3B (oQ3e)** on a MacBook Air M5 (Gemma 4 until 2026-12-13, ADR 0006), with controlled escalation to a
 cloud model through a ChatGPT subscription (Codex OAuth) and access from the iPhone via Telegram.
 
-Status: **Phases 1–2 done; Telegram is live (Phase 4 in progress).** Start and stop with `kleber on` / `kleber off` from any folder (or `make on` / `make off` in the repo). Day-to-day commands: [docs/operations.md](docs/operations.md). See also [docs/plan.md](docs/plan.md) and [docs/results/](docs/results/).
+Status: **Phases 1–2 done; Telegram is live (Phase 4 in progress); local coding worker (Pi + Qwen4) chosen in Phase C, measuring against the cloud-only baseline.** Start and stop with `kleber on` / `kleber off` from any folder (or `make on` / `make off` in the repo). Day-to-day commands: [docs/operations.md](docs/operations.md). See also [docs/plan.md](docs/plan.md) and [docs/results/](docs/results/).
 
 ## Isolation principle
 
@@ -35,6 +35,7 @@ The model does not go into Docker, since it needs Metal and unified memory.
 
 ```
 config/hermes/   example config.yaml and .env (rendered to ~/.local-llm/hermes)
+config/coding/   coding worker (Pi) config, rendered to ~/.local-llm/coding by `make coding-install`
 config/omlx/     oMLX notes and tuning
 deploy/mac/      Hermes compose file for the Mac
 deploy/vps/      (future) compose/manifest for a VPS
