@@ -1,52 +1,100 @@
 # kleber
 
-A local-first personal assistant: **Hermes Agent** (orchestration) + **oMLX** serving
-**Qwen4-35B-A3B (oQ3e)** on a MacBook Air M5 (Gemma 4 until 2026-12-13, ADR 0006), with controlled escalation to a
-cloud model through a ChatGPT subscription (Codex OAuth) and access from the iPhone via Telegram.
+A personal assistant that runs on a laptop. It answers on Telegram, remembers preferences, reads files and images, sets reminders and, since Phase C, also writes code for other repositories. The model runs on a MacBook Air with 32 GB that is also the everyday computer, so most decisions here come from that constraint.
 
-Status: **Phases 1–2 done; Telegram is live (Phase 4 in progress); local coding worker (Pi + Qwen4) chosen in Phase C, measuring against the cloud-only baseline.** Start and stop with `kleber on` / `kleber off` from any folder (or `make on` / `make off` in the repo). Day-to-day commands: [docs/operations.md](docs/operations.md). See also [docs/plan.md](docs/plan.md) and [docs/results/](docs/results/).
+The point is not to avoid the cloud at any cost, but to see how far a local model can go before the cloud is actually needed. In other words, success is the share of requests answered locally ([ADR 0003](docs/adr/0003-routing-privacy.md)).
 
-## Isolation principle
+## How it fits together
 
-Everything installed must be removable with a few commands, without leftovers spread around the system.
+```mermaid
+flowchart TB
+  phone["iPhone · Telegram"] --> tg["Telegram servers<br/>(hold messages while the Mac is off)"]
 
-Single root: **`~/.local-llm`** (700). `make nuke` removes everything.
+  subgraph mac["MacBook Air · 32 GB"]
+    subgraph docker["Docker container"]
+      hermes["Hermes Agent<br/>memory · skills · cron · tools"]
+    end
+    inbox[("inbox folder<br/>read-only")]
+    t3["T3 Code<br/>Opus plans · Sonnet reviews"] --> pi["Pi<br/>coding worker"]
+    omlx["oMLX (loopback only)<br/>Qwen4-35B-A3B"]
+  end
 
-| Component | Where it runs | Where it lives on disk | How to remove |
-|---|---|---|---|
-| Python + oMLX | native (Metal); pinned official wheel (sha256) in a `uv` venv; its own launchd job | `~/.local-llm/runtime/`, `~/.local-llm/bin/` | `make omlx-uninstall` |
-| Model + SSD KV cache + settings | — | `~/.local-llm/omlx/` (`--base-path`) | `rm -rf ~/.local-llm/omlx` |
-| Hermes Agent | Docker container (`deploy/mac/compose.yaml`) | `~/.local-llm/hermes/` (memory, skills, cron, config, secrets) | `make hermes-uninstall` |
-| Coding worker (Pi) | Native, started by T3 Code or `kleber-pi` | `~/.local-llm/coding/` | `rm -rf ~/.local-llm/coding ~/.local-llm/bin/kleber-pi` |
-| Local secrets | — | `~/.local-llm/omlx.key`, `hermes/.env`, `hermes/auth.json` (600) | — |
-| This repo | — | templates and scripts, **no secrets and no data** | — |
-
-Outside the root there is only a shim that oMLX creates in `~/.omlx/bin` (removed by `make omlx-uninstall`). The launchd job lives in `~/.local-llm/launchd`, outside `LaunchAgents`, so nothing starts on login: it is turned on and off with `make on` / `make off`. No Homebrew: the oMLX formula would pull `rust` and `python@3.11` into the system.
-
-Why Hermes runs in Docker even on the Mac:
-- none of Hermes' Python/Node/Chromium ends up on the system;
-- the agent's terminal and file tools only see what is mounted into the container (a real permission boundary, not just an instruction in the prompt);
-- `mem_limit: 2g` on the container measures in practice whether a 2 GB VPS would be enough;
-- moving to a VPS = copying `~/.local-llm/hermes/` and starting the same compose file.
-
-The model does not go into Docker, since it needs Metal and unified memory.
-
-## Layout
-
-```
-config/hermes/   example config.yaml and .env (rendered to ~/.local-llm/hermes)
-config/coding/   coding worker (Pi) config, rendered to ~/.local-llm/coding by `make coding-install`
-config/omlx/     oMLX notes and tuning
-deploy/mac/      Hermes compose file for the Mac
-deploy/vps/      (future) compose/manifest for a VPS
-docs/adr/        architecture decisions
-docs/results/    measurements and acceptance test results
-scripts/         scripts used by the Makefile
-tests/acceptance acceptance test scripts
+  hermes -- "long-polling, outbound only" --> tg
+  inbox -.-> hermes
+  hermes --> omlx
+  pi --> omlx
 ```
 
-## Usage
+| Piece | What it does | Why it runs there |
+|---|---|---|
+| **Hermes Agent** | Memory, skills, scheduled jobs, tools and the Telegram gateway | In Docker, so its tools only see what is mounted into the container (a real permission boundary, not just an instruction in the prompt) |
+| **oMLX** | Serves the model through an OpenAI-compatible API | Native, because the model needs Metal and unified memory; it only accepts connections from the Mac itself |
+| **Qwen4-35B-A3B** | The model, shared by Hermes and the coding worker | Replaced Gemma 4 after the coding bake-off ([ADR 0006](docs/adr/0006-local-model-qwen4.md)) |
 
-```sh
-make help
+Telegram uses long-polling: the agent asks Telegram for new messages instead of waiting to be called. Every connection goes out from the Mac, so there is no port to open, and a message sent while everything is off waits on Telegram's side for up to 24 hours.
+
+## The coding worker (Phase C)
+
+On the Claude Pro plan, Opus delegating to subagents runs out of the 5-hour window long before it ends. Most of those tokens go to implementation, so that is exactly the part moved to the local model:
+
+```mermaid
+flowchart LR
+  plan["Opus (cloud)<br/>writes the task spec"] --> work["Pi + Qwen4 (local)<br/>implements"]
+  work --> review["Sonnet (cloud)<br/>reruns the checks"]
+  review -- "findings, up to 2 attempts" --> work
 ```
+
+The reviewer never trusts the worker's report and reruns the checks itself. Harness and model came from a bake-off on real tasks ([results](docs/results/2026-12-13-phaseC-bakeoff.md)):
+
+| | Gemma 4 | Qwen4 |
+|---|---|---|
+| Accepted on the first review | 0 of 4 | 4 of 4 |
+| Generation speed | 17–30 tok/s | 40–55 tok/s |
+
+With Qwen4, Pi took about 3 minutes per task against 5 to 13 for OpenCode, which was removed. Still open: whether the pattern spends fewer cloud tokens per accepted task than Sonnet alone ([ADR 0005](docs/adr/0005-coding-worker.md)).
+
+## Status
+
+| Phase | State |
+|---|---|
+| 1–2 · local model and Hermes | ✅ |
+| 3 · cloud backup through a ChatGPT subscription | ⏸ postponed, to focus on local |
+| 4 · Telegram | 🟡 text and PDF work; image from the iPhone pending |
+| C · coding worker | 🟡 measuring against the cloud-only baseline |
+| 5–7 · routing, Gmail and Calendar, VPS | not started |
+
+Gates and numbers: [docs/plan.md](docs/plan.md) and [docs/results/](docs/results/).
+
+## Everyday use
+
+Nothing starts on login, because a model that takes 18 GB should not sit in memory by default.
+
+| Command | Effect |
+|---|---|
+| `kleber on` / `kleber off` | Start everything (model preloaded) / stop and free the memory |
+| `kleber status` | What is running |
+| `kleber-pi -p "<task>"` | Run a coding task by hand in a repo |
+| `make help` | Every target |
+
+The full guide is [docs/operations.md](docs/operations.md).
+
+## Isolation
+
+Everything lives under one private directory, `~/.local-llm`, and `make nuke` removes all of it: no Homebrew, no global `pip`, no `npm -g`. Secrets stay there too, never in this repository, which only holds templates and scripts.
+
+| Component | How to remove |
+|---|---|
+| oMLX and its Python | `make omlx-uninstall` |
+| Hermes Agent | `make hermes-uninstall` (its data stays until `make nuke`) |
+| Coding worker | `rm -rf ~/.local-llm/coding ~/.local-llm/bin/kleber-pi` |
+
+## Decisions
+
+| ADR | Decision |
+|---|---|
+| [0001](docs/adr/0001-deployment.md) | Mac first, packaged to move Hermes to a VPS later |
+| [0002](docs/adr/0002-cloud-provider.md) | The cloud comes in through a subscription, as a backup and not as the engine |
+| [0003](docs/adr/0003-routing-privacy.md) | Local by default; escalation is explicit, never silent |
+| [0004](docs/adr/0004-agent-framework.md) | Hermes Agent as the agent framework |
+| [0005](docs/adr/0005-coding-worker.md) | Coding worker: Opus plans, Pi + local model implements, Sonnet reviews |
+| [0006](docs/adr/0006-local-model-qwen4.md) | Qwen4-35B-A3B replaces Gemma 4 |

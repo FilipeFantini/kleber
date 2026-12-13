@@ -13,7 +13,7 @@ Nothing paid, no account with write access and nothing exposed publicly without 
 | 5 | Routing/privacy, writing skill, web search | Local/auto/cloud modes; prompt injection test |
 | 6 | Gmail + Calendar (read-only) | Calendar → email draft flow |
 | 7 | Reassess the VPS with real data | ADR 0001 revised |
-| C 🟡 | Local coding worker: Opus plans, Qwen4 implements through Pi, Claude reviews (ADR 0005) | Bake-off ✅ (Pi + Qwen4, OpenCode removed); pending: cloud tokens per accepted task below the Sonnet-only baseline |
+| C 🟡 | Local coding worker: Opus plans, Qwen4 implements through Pi, Sonnet reviews (ADR 0005) | Bake-off ✅ (Pi + Qwen4, OpenCode removed); pending: cloud tokens per accepted task below the Sonnet-only baseline |
 
 ## Phase 1: what to measure
 
