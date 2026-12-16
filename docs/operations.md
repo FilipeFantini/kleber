@@ -36,7 +36,7 @@ While everything is off, messages sent to the bot are kept by Telegram (for up t
 | Read the log | `make omlx-logs` | `~/.local-llm/logs/omlx.log` |
 | Web panel | http://127.0.0.1:8000/admin | local only; log in with the key in `~/.local-llm/omlx.key` |
 
-Automatic: the model leaves memory by itself after **15 min without use** (`idle_timeout_seconds: 900` in `~/.local-llm/omlx/settings.json`).
+Automatic: the model leaves memory by itself after **15 min without use** (`idle_timeout_seconds: 900` in `~/.local-llm/omlx/settings.json`). In the same file, `scheduler.max_concurrent_requests: 2` (default 8) caps parallel generation, so Hermes and the coding worker do not stack load on the fanless Mac. `server.gpu_keep_warm_interval: 0` (default 0.5) turns off the idle GPU ticks oMLX sends for 5 min after each request; the GPU sleeps sooner, and the first reply after a pause may start a few seconds later. Both trade speed for less heat; slower coding runs are accepted.
 
 Without `make` (from any folder):
 ```sh
