@@ -1,0 +1,29 @@
+# Real bug (lagom#209): the cause is described, the fix is not.
+size = "S"
+commit = "bd3c8bc~1"
+allow = ["data/orchestration/lagom_orchestration/freshness.py", "data/orchestration/tests/test_freshness.py"]
+skip_checks = ["dbt-build"]  # the profile follows today's repository; this snapshot is older
+hidden_from = "bd3c8bc"
+hidden = ["data/orchestration/tests/test_freshness.py"]
+oracle_from = "bd3c8bc"
+oracle = ["data/orchestration/lagom_orchestration/freshness.py", "data/orchestration/tests/test_freshness.py"]
+accept = "uv run --project data/orchestration --locked pytest -q data/orchestration/tests/test_freshness.py"
+prompt = '''
+Fix a silent failure in `data/orchestration/lagom_orchestration/freshness.py`.
+
+`check_source_freshness` runs `dbt source freshness` and reads `sources.json`. When the freshness query of one source raises an error (for example, its table does not exist), dbt leaves that source out of `sources.json`. The check then passes without saying that a source was never measured.
+
+Expected behaviour:
+- A source that dbt's `manifest.json` declares with a freshness limit, and that is missing from `sources.json`, is an error like the others the function already collects. Its line is `<source name>.<table name>: dbt returned no freshness result`, for example `endurance.verdict_hourly: dbt returned no freshness result`.
+- A source counts as having a limit only when its `warn_after` or `error_after` has a `count` that is not null. Sources without one are not expected and not reported.
+- If neither the results nor the manifest has a source to check, it still fails with "dbt source freshness checked no sources".
+- A missing artifact still fails with a safe message, without dbt's raw error.
+
+Add a test to `data/orchestration/tests/test_freshness.py` for a source that is missing from the results. Change only those two files.
+
+Check your work:
+uv run --project data/orchestration --locked pytest -q data/orchestration/tests/test_freshness.py
+uv run --project data/orchestration --locked ruff format data/orchestration/lagom_orchestration/freshness.py data/orchestration/tests/test_freshness.py
+uv run --project data/orchestration --locked ruff check data/orchestration
+cd data/orchestration && uv run --locked mypy lagom_orchestration ../../data/sources/*/assets
+'''

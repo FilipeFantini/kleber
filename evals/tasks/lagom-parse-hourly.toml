@@ -1,0 +1,22 @@
+# Refactoring (lagom#242, item 1). No reference solution: the existing tests must keep passing
+# and the complexity must fall, which the snapshot fails as shipped.
+size = "M"
+commit = "500ae32"
+allow = ["data/sources/open_meteo/ingestion/pipeline.py"]
+protect = ["data/sources/open_meteo/tests/**"]
+accept = '''uv run --project data/sources/open_meteo --locked pytest -q data/sources/open_meteo && uvx --from ruff==0.14.10 ruff check --isolated --no-cache --select C901 --config 'lint.mccabe.max-complexity=11' data/sources/open_meteo/ingestion/pipeline.py'''
+prompt = '''
+The function `parse_hourly` in `data/sources/open_meteo/ingestion/pipeline.py` has a cyclomatic complexity of 19. Split it into smaller functions so that no function you write or change exceeds 10, without changing what it does.
+
+- `parse_hourly` keeps its name, signature and docstring.
+- Every error keeps its exact message and the checks keep their order: a response with two problems still reports the same one.
+- Each new function has a short docstring, type annotations and a name that starts with an underscore.
+- Do not change the tests or any other function.
+
+Check your work:
+uv run --project data/sources/open_meteo --locked pytest -q data/sources/open_meteo
+uvx --from ruff==0.14.10 ruff check --isolated --no-cache --select C901 --config 'lint.mccabe.max-complexity=11' data/sources/open_meteo/ingestion/pipeline.py
+uv run --project data/sources/open_meteo --locked ruff format data/sources/open_meteo/ingestion/pipeline.py
+uv run --project data/sources/open_meteo --locked ruff check data/sources/open_meteo
+uv run --project data/sources/open_meteo --locked mypy --config-file data/sources/open_meteo/pyproject.toml data/sources/open_meteo
+'''

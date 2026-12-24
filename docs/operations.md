@@ -80,7 +80,9 @@ The worker that implements code for the repos (ADR 0005). It uses the same model
 
 Qwen4 needs these settings in `~/.local-llm/omlx/model_settings.json` (or the oMLX admin page): Trust Remote Code on (its tokenizer is Python shipped with the model, identical to the official Qwen repository), SSD n-gram offload on, 4-bit TurboQuant KV cache, thinking budget 4,096 tokens, preserve thinking off. Without the last three, a long session is aborted by the memory guard at about 48K tokens. oMLX needs its `grammar` extra, which `make omlx-install` already includes.
 
-Task specs, raw outputs and timings live in `~/.local-llm/coding/tasks/`; Pi sessions in `~/.local-llm/coding/pi/agent/sessions/`.
+The coding tasks that compare models are in `evals/`: `make evals-fetch` once, `make evals-validate`, then `make evals ARGS="--worker qwen"` (add `--context 65536` for another window). `--worker sonnet`, and the review of Lagom tasks, spend the Claude subscription. Runs stay in `~/.local-llm/coding/evals/`.
+
+Task specs, raw outputs and timings of the first bake-off live in `~/.local-llm/coding/tasks/`; Pi sessions in `~/.local-llm/coding/pi/agent/sessions/`.
 
 ## Quality gate
 

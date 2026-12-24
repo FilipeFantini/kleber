@@ -56,9 +56,10 @@ One useful finding in three is why mutation informs and does not block.
 - `type: ignore` in tests raised 6 flags that meant nothing. Flagged changes fell from 20 to 14.
 - Mutation reported "0 of 20 caught" for `study.py`, because the profile ran another module's tests. The gate now checks first that the tests load the file.
 - Lagom's orchestration suite took 263 s in one process and takes 90 to 117 s in four, with the same 555 tests.
+- Four parallel workers shared the dbt manifest that one test file rewrites, and a correct change failed once. The two files that use it now run first, in order. In Lagom itself, `test_environment.py` depends on `test_definitions.py` having run before.
 
 ## Limits
 
 - Lagom's `verdicts.py` and `study.py` are outside mutation testing: 30 to 60 s per planted error.
 - SQL has its dbt tests, with no measure of how much they prove.
-- The local model has not used the gate yet. That is the next step: coding tasks with Qwen4 and with Sonnet.
+- How the local model works with the gate: `2026-12-24-coding-tasks.md`.

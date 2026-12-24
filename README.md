@@ -51,7 +51,7 @@ The reviewer never trusts the worker's report and reruns the checks itself. Harn
 | Accepted on the first review | 0 of 4 | 4 of 4 |
 | Generation speed | 17–30 tok/s | 40–55 tok/s |
 
-With Qwen4, Pi took about 3 minutes per task against 5 to 13 for OpenCode, which was removed. Still open: whether the pattern spends fewer cloud tokens per accepted task than Sonnet alone ([ADR 0005](docs/adr/0005-coding-worker.md)).
+With Qwen4, Pi took about 3 minutes per task against 5 to 13 for OpenCode, which was removed. That bake-off used articles. On code, Qwen4 solved 11 of 12 small bug fixes and 4 of 5 larger tasks, but the paid reviews cost as much as Sonnet writing the code: no saving yet ([results](docs/results/2026-12-24-coding-tasks.md)).
 
 ## The quality gate
 
@@ -67,7 +67,7 @@ The core lives here and each repository only has a profile. [Lagom](https://gith
 | 3 · cloud backup through a ChatGPT subscription | ⏸ postponed, to focus on local |
 | 4 · Telegram | 🟡 text and PDF work; image from the iPhone pending |
 | C · coding worker | 🟡 measuring against the cloud-only baseline |
-| G · quality gate | 🟡 `kleber gate` on Lagom; coding task suite next |
+| G · quality gate | 🟡 `kleber gate` on Lagom; coding tasks measured, no saving yet |
 | 5–7 · routing, Gmail and Calendar, VPS | not started |
 
 Gates and numbers: [docs/plan.md](docs/plan.md) and [docs/results/](docs/results/).

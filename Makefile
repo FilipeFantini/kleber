@@ -163,14 +163,29 @@ gate-install: ## install the gate's one binary, gitleaks (pinned + sha256), in ~
 	echo "$(GITLEAKS_SHA256)  $(LLM_HOME)/runtime/dl/$(GITLEAKS_ARCHIVE)" | shasum -a 256 -c
 	tar -xzf $(LLM_HOME)/runtime/dl/$(GITLEAKS_ARCHIVE) -C $(LLM_HOME)/gate/bin gitleaks
 
-gate-test: ## the gate's own lint, types and tests
-	uvx ruff@0.14.10 format --config gate/ruff.toml --check gate tests/gate
-	uvx ruff@0.14.10 check --config gate/ruff.toml gate tests/gate
+gate-test: ## the gate's own lint, types and tests (and the lint of evals/)
+	uvx ruff@0.14.10 format --config gate/ruff.toml --check gate tests/gate evals
+	uvx ruff@0.14.10 check --config gate/ruff.toml gate tests/gate evals
 	cd gate && uvx --python 3.13 mypy@1.19.1 --strict --cache-dir=/dev/null *.py
 	uv run --no-project --managed-python --python 3.13 python -m unittest discover -s tests/gate
 
 gate-prove: ## plant known defects in throwaway clones of Lagom; every one must be caught (~3 min)
 	uv run --no-project --managed-python --python 3.13 python tests/gate/prove_lagom.py $(or $(LAGOM),$(HOME)/Git/lagom)
+
+# ---------- Coding tasks: local worker against a paid model (evals/) ----------
+BAB_COMMIT := 5fac741
+EVAL_PY    := uv run --no-project --managed-python --python 3.13 python evals/run.py
+
+.PHONY: evals-fetch evals-validate evals
+evals-fetch: ## download the 12 bug-fix tasks of Big Agentic Brain (Apache-2.0, pinned commit)
+	@test -d $(CODING)/evals/bab/.git || git clone -q https://github.com/enhesa/big-agentic-brain.git $(CODING)/evals/bab
+	git -C $(CODING)/evals/bab checkout -q --detach $(BAB_COMMIT)
+
+evals-validate: ## no model: every task fails as shipped and passes when solved
+	$(EVAL_PY) --validate $(ARGS)
+
+evals: ## run the tasks: make evals ARGS="--worker qwen" (sonnet spends the subscription)
+	$(EVAL_PY) $(ARGS)
 
 # ---------- Operations ----------
 .PHONY: backup stats nuke

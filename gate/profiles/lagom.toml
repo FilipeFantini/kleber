@@ -139,13 +139,18 @@ fix = "Correct the types. Do not add `type: ignore`."
 
 [[check]]
 id = "orchestration-tests"
-# Four workers: each test has a temporary lake of its own, and one process takes over 4 minutes.
+# test_definitions.py writes the dbt manifest that test_environment.py reads, in the checkout:
+# those two run first, in order. Every other test has a temporary lake of its own, and four
+# workers do in 90 s what one does in over 4 minutes.
 # The code location loads the sources, the dbt project, the boards and the portal's pages.
 paths = ["data/**"]
 run = '''
 p=data/orchestration
 export COVERAGE_FILE="$KLEBER_COVERAGE/.coverage.orchestration"
-uv run --project $p --locked --with pytest-cov==7.0.0 --with pytest-xdist==3.8.0 pytest -q -n 4 --dist worksteal --cov=$p/lagom_orchestration --cov=data/sources --cov-branch --cov-report= $p
+first="$p/tests/test_definitions.py $p/tests/test_environment.py"
+test() { uv run --project $p --locked --with pytest-cov==7.0.0 --with pytest-xdist==3.8.0 pytest -q --cov=$p/lagom_orchestration --cov=data/sources --cov-branch --cov-report= "$@"; }
+test $first
+test --cov-append -n 4 --dist worksteal $(printf -- '--ignore=%s ' $first) $p
 '''
 fix = "Fix the code the failing test exercises. Change the test only if the requirement changed, and say so."
 
@@ -170,6 +175,7 @@ id = "dbt-build"
 paths = ["data/warehouse/**", "data/orchestration/**"]
 env = { PYTHONPATH = "data/orchestration" }
 run = '''
+export DBT_TARGET_PATH="$KLEBER_TMP/dbt-target"  # the tests read the manifest in the default one
 export LAGOM_LAKE_CATALOG="ducklake:$KLEBER_TMP/catalog.ducklake" LAGOM_LAKE_DATA_PATH="$KLEBER_TMP/lake/"
 u="uv run --project data/orchestration --locked"
 dirs="--project-dir data/warehouse --profiles-dir data/warehouse"
