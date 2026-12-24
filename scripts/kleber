@@ -1,11 +1,13 @@
 #!/bin/sh
 # kleber: everyday commands of the repo Makefile, from any folder.
 # Installed by `make cli` (the repo path is filled in at install time).
+# `gate` runs a script instead of a target, because it works on the current folder.
 # Only a fixed list of targets: destructive ones (nuke, *-uninstall) stay behind `make` inside the repo.
 REPO="__REPO__"
 
 case "$1" in
   on|off|status|logs|chat|ask|stats|backup) exec make -s -C "$REPO" "$@" ;;
+  gate) shift; exec "$REPO/scripts/gate-run.sh" "$@" ;;
   ""|help|-h|--help) status=0 ;;
   *) echo "kleber: unknown command '$1'" >&2; status=2 ;;
 esac
@@ -20,5 +22,6 @@ usage: kleber <command>
   ask      one-off question: kleber ask Q="..."
   stats    memory of the container, oMLX and the system
   backup   snapshot of ~/.local-llm/hermes
+  gate     check the last commit of the repo in this folder (kleber gate --help)
 USAGE
 exit $status

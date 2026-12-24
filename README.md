@@ -53,6 +53,12 @@ The reviewer never trusts the worker's report and reruns the checks itself. Harn
 
 With Qwen4, Pi took about 3 minutes per task against 5 to 13 for OpenCode, which was removed. Still open: whether the pattern spends fewer cloud tokens per accepted task than Sonnet alone ([ADR 0005](docs/adr/0005-coding-worker.md)).
 
+## The quality gate
+
+`kleber gate` checks one commit of a repository and writes the evidence, with no model involved. The repository's own checks run first; then the gate looks at what the change did: files outside the task, loosened checks, complexity and changed lines no test runs. What fails comes back with how to fix it, so the local model can retry before a paid model reads anything.
+
+The core lives here and each repository only has a profile. [Lagom](https://github.com/FilipeFantini/lagom) is the pilot ([ADR 0007](docs/adr/0007-quality-gate.md), [results](docs/results/2026-12-24-gate-lagom.md)).
+
 ## Status
 
 | Phase | State |
@@ -61,6 +67,7 @@ With Qwen4, Pi took about 3 minutes per task against 5 to 13 for OpenCode, which
 | 3 · cloud backup through a ChatGPT subscription | ⏸ postponed, to focus on local |
 | 4 · Telegram | 🟡 text and PDF work; image from the iPhone pending |
 | C · coding worker | 🟡 measuring against the cloud-only baseline |
+| G · quality gate | 🟡 `kleber gate` on Lagom; coding task suite next |
 | 5–7 · routing, Gmail and Calendar, VPS | not started |
 
 Gates and numbers: [docs/plan.md](docs/plan.md) and [docs/results/](docs/results/).
@@ -74,6 +81,7 @@ Nothing starts on login, because a model that takes 18 GB should not sit in memo
 | `kleber on` / `kleber off` | Start everything (model preloaded) / stop and free the memory |
 | `kleber status` | What is running |
 | `kleber-pi -p "<task>"` | Run a coding task by hand in a repo |
+| `kleber gate` | Check the last commit of the repo in the current folder |
 | `make help` | Every target |
 
 The full guide is [docs/operations.md](docs/operations.md).
@@ -86,6 +94,7 @@ Everything lives under one private directory, `~/.local-llm`, and `make nuke` re
 |---|---|
 | oMLX and its Python | `make omlx-uninstall` |
 | Hermes Agent | `make hermes-uninstall` (its data stays until `make nuke`) |
+| Quality gate | `rm -rf ~/.local-llm/gate` |
 | Coding worker | `rm -rf ~/.local-llm/coding ~/.local-llm/bin/kleber-pi` |
 
 ## Decisions
@@ -98,3 +107,8 @@ Everything lives under one private directory, `~/.local-llm`, and `make nuke` re
 | [0004](docs/adr/0004-agent-framework.md) | Hermes Agent as the agent framework |
 | [0005](docs/adr/0005-coding-worker.md) | Coding worker: Opus plans, Pi + local model implements, Sonnet reviews |
 | [0006](docs/adr/0006-local-model-qwen4.md) | Qwen4-35B-A3B replaces Gemma 4 |
+| [0007](docs/adr/0007-quality-gate.md) | One quality gate for any repository and any model |
+
+## License
+
+[Apache-2.0](LICENSE).

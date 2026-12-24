@@ -14,6 +14,7 @@ Nothing paid, no account with write access and nothing exposed publicly without 
 | 6 | Gmail + Calendar (read-only) | Calendar → email draft flow |
 | 7 | Reassess the VPS with real data | ADR 0001 revised |
 | C 🟡 | Local coding worker: Opus plans, Qwen4 implements through Pi, Sonnet reviews (ADR 0005) | Bake-off ✅ (Pi + Qwen4, OpenCode removed); pending: cloud tokens per accepted task below the Sonnet-only baseline |
+| G 🟡 | `kleber gate`: the same deterministic checks for any repository and model (ADR 0007) | Lagom ✅ (planted defects and real changes, `docs/results/2026-12-24-gate-lagom.md`); pending: coding task suite with Qwen4 and Sonnet, a second repository without rewriting the core (enlightenviz), the `agentify` skill |
 
 ## Phase 1: what to measure
 

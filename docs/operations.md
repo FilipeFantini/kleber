@@ -12,7 +12,7 @@ Nothing starts on login: the assistant only runs when it is turned on.
 | Stop everything and free the memory | `kleber off` |
 | Check the state | `kleber status` |
 
-`kleber` works from any folder and runs the matching `make` target in the repo. `kleber` with no arguments lists its commands (`on`, `off`, `status`, `logs`, `chat`, `ask`, `stats`, `backup`). It is a fixed list: destructive targets (`nuke`, `*-uninstall`) only run with `make` inside the repo.
+`kleber` works from any folder and runs the matching `make` target in the repo. `kleber` with no arguments lists its commands (`on`, `off`, `status`, `logs`, `chat`, `ask`, `stats`, `backup`, `gate`). It is a fixed list: destructive targets (`nuke`, `*-uninstall`) only run with `make` inside the repo.
 
 Install once with `make cli` (copies `scripts/kleber` to `~/.local-llm/bin`, with the repo path filled in; rerun after moving the repo) and add `~/.local-llm/bin` to the end of the PATH in `~/.zshrc`:
 ```sh
@@ -82,6 +82,23 @@ Qwen4 needs these settings in `~/.local-llm/omlx/model_settings.json` (or the oM
 
 Task specs, raw outputs and timings live in `~/.local-llm/coding/tasks/`; Pi sessions in `~/.local-llm/coding/pi/agent/sessions/`.
 
+## Quality gate
+
+Checks **one commit** against its base, in a disposable clone; the repository is only read (ADR 0007). Neither oMLX nor Docker has to be on.
+
+| I want to… | Command |
+|---|---|
+| Install its one binary (gitleaks, pinned) | `make gate-install`, then `make cli` once |
+| Check the last commit of the repo in this folder | `kleber gate` |
+| Check another commit or base | `kleber gate --head <commit> --base <commit>` |
+| Hold a task to its limits | `kleber gate --allow "tools/**" --protect "tools/tests/test_new.py"` |
+| Run every check, not only the related ones | `kleber gate --all` |
+| Test the gate itself / prove it catches planted defects | `make gate-test` / `make gate-prove` |
+
+Exit codes: `0` pass, `1` fail, `2` no verdict (a check could not run, or uncommitted changes). A **flag** does not fail the gate: it is for the reviewer. The last line printed is the path of `gate.md`; `gate.json` beside it holds the same for programs.
+
+To add a repository, write `gate/profiles/<folder name>.toml`; [Lagom's](../gate/profiles/lagom.toml) is the example. The gate runs the commit's code with the user's permissions, so it is not for commits from strangers.
+
 ## Where everything lives
 
 | Path | Contents |
@@ -89,6 +106,7 @@ Task specs, raw outputs and timings live in `~/.local-llm/coding/tasks/`; Pi ses
 | `~/.local-llm/omlx/` | model, SSD KV cache (max 10 GB), oMLX settings |
 | `~/.local-llm/hermes/` | memory, skills, sessions, cron, `config.yaml`, `.env` |
 | `~/.local-llm/hermes/skills/personal/` | private skills (e.g. the owner's writing style); installed by hand, never in the repo |
+| `~/.local-llm/gate/` | gate runs (`runs/<repo>/`), their log of numbers (`runs.jsonl`), gitleaks |
 | `~/.local-llm/omlx.key` | local oMLX API key |
 | `~/.local-llm/runtime/` | Python and the oMLX venv (managed by uv) |
 | `~/.local-llm/launchd/com.local-llm.omlx.plist` | oMLX launchd job (outside `LaunchAgents`, which is why it does not start on login) |

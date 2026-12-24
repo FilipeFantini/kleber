@@ -151,6 +151,27 @@ pi-install: ## Pi (pinned) in ~/.local-llm/coding/pi -> ~/.local-llm/bin/kleber-
 	cp config/coding/pi-settings.json $(CODING)/pi/agent/settings.json
 	sed "s|__LLM_HOME__|$(LLM_HOME)|g" scripts/pi-run.sh > $(LLM_HOME)/bin/kleber-pi && chmod 755 $(LLM_HOME)/bin/kleber-pi
 
+# ---------- Quality gate (ADR 0007) ----------
+GITLEAKS_VERSION := 8.30.1
+GITLEAKS_ARCHIVE := gitleaks_$(GITLEAKS_VERSION)_darwin_arm64.tar.gz
+GITLEAKS_SHA256  := b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5
+
+.PHONY: gate-install gate-test gate-prove
+gate-install: ## install the gate's one binary, gitleaks (pinned + sha256), in ~/.local-llm/gate/bin
+	@mkdir -p $(LLM_HOME)/runtime/dl $(LLM_HOME)/gate/bin
+	curl -fsSL -o $(LLM_HOME)/runtime/dl/$(GITLEAKS_ARCHIVE) https://github.com/gitleaks/gitleaks/releases/download/v$(GITLEAKS_VERSION)/$(GITLEAKS_ARCHIVE)
+	echo "$(GITLEAKS_SHA256)  $(LLM_HOME)/runtime/dl/$(GITLEAKS_ARCHIVE)" | shasum -a 256 -c
+	tar -xzf $(LLM_HOME)/runtime/dl/$(GITLEAKS_ARCHIVE) -C $(LLM_HOME)/gate/bin gitleaks
+
+gate-test: ## the gate's own lint, types and tests
+	uvx ruff@0.14.10 format --config gate/ruff.toml --check gate tests/gate
+	uvx ruff@0.14.10 check --config gate/ruff.toml gate tests/gate
+	cd gate && uvx --python 3.13 mypy@1.19.1 --strict --cache-dir=/dev/null *.py
+	uv run --no-project --managed-python --python 3.13 python -m unittest discover -s tests/gate
+
+gate-prove: ## plant known defects in throwaway clones of Lagom; every one must be caught (~3 min)
+	uv run --no-project --managed-python --python 3.13 python tests/gate/prove_lagom.py $(or $(LAGOM),$(HOME)/Git/lagom)
+
 # ---------- Operations ----------
 .PHONY: backup stats nuke
 backup: ## snapshot of ~/.local-llm/hermes
