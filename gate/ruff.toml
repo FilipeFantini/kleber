@@ -1,0 +1,9 @@
+line-length = 100
+target-version = "py313"
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "C901"]
+mccabe.max-complexity = 15
+
+[lint.isort]
+known-first-party = ["commands", "measures", "profiles", "repo", "report", "results", "history", "page", "model"]

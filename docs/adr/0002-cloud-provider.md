@@ -1,6 +1,6 @@
 # ADR 0002: Cloud provider via subscription
 
-Status: **accepted (validate login and quota in Phase 3)** · 2026-12-06 (revised 2026-12-08)
+Status: **superseded by [ADR 0008](0008-coding-harness-only.md)** · 2026-12-25. Kept as a dated record.
 
 ## Decision
 

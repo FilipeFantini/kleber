@@ -1,6 +1,6 @@
 # ADR 0005: Local coding worker (planner → worker → reviewer)
 
-Status: **accepted: Pi with Qwen4-35B-A3B (bake-off in `docs/results/2026-12-13-phaseC-bakeoff.md`)** · 2026-12-13
+Status: **accepted: Pi with Qwen4-35B-A3B (bake-off in `docs/results/2026-12-13-phaseC-bakeoff.md`)** · 2026-12-13 (revised 2026-12-24)
 
 ## Context
 
@@ -89,3 +89,9 @@ The baseline is the same kind of task done by Sonnet alone. If the pattern does 
 - A new component next to Hermes: Hermes is the personal assistant; the coding worker serves the repos. Both share oMLX and the single loaded model, so concurrent use slows both.
 - Worker runs need RAM for the model (18 GB plus the KV cache) on top of the editor and build tools.
 - The planner has to write tighter specs than it would for itself; that effort counts as cloud usage.
+
+## Revision 2026-12-24: measured on code
+
+The bake-off used two articles, not code. On coding tasks ([results](../results/2026-12-24-coding-tasks.md)) Qwen4 solved 11 of 12 small bug fixes and 4 of 5 Lagom tasks; Sonnet alone solved the five in one attempt each. The reviews cost as much in paid tokens as Sonnet writing the code, so the pattern **does not save yet**.
+
+Until a new measurement says otherwise: small, closed tasks go to the local model; tasks that need exploring a repository are split first or go to Sonnet.

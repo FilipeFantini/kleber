@@ -1,6 +1,6 @@
 # ADR 0003: Model routing and privacy
 
-Status: **draft — to be closed in Phase 5** · 2026-12-06
+Status: **superseded by [ADR 0008](0008-coding-harness-only.md)** · 2026-12-25. Kept as a dated record.
 
 ## Principles
 

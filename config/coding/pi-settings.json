@@ -1,6 +1,0 @@
-{
-  "defaultProvider": "omlx",
-  "defaultModel": "Qwen4-35B-A3B-oQ3e-mtp",
-  "defaultThinkingLevel": "off",
-  "quietStartup": true
-}
