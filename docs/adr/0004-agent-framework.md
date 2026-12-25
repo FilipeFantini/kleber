@@ -1,6 +1,6 @@
 # ADR 0004: Agent framework: Hermes Agent
 
-Status: **accepted** · 2026-12-06
+Status: **superseded by [ADR 0008](0008-coding-harness-only.md)** · 2026-12-25. Kept as a dated record.
 
 ## Requirements that weigh the most
 

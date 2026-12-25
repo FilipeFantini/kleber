@@ -1,6 +1,6 @@
 # ADR 0001: Deployment: Mac first, hybrid final target with a dedicated VPS
 
-Status: **accepted** · 2026-12-06 (revised 2026-12-08)
+Status: **superseded by [ADR 0008](0008-coding-harness-only.md)** · 2026-12-25. Kept as a dated record.
 
 ## Context
 

@@ -1,7 +1,7 @@
 """Coding tasks for the local worker and for a paid model, judged by the same tests and gate.
 
     make evals-validate                       every task fails as shipped and passes when solved
-    make evals ARGS="--worker qwen"           the local model through Pi (ADR 0005)
+    make evals ARGS="--worker local"          the local model through Pi (ADR 0005)
     make evals ARGS="--worker sonnet --suite lagom"
 
 A worker gets a folder with the task's files and no history. It may retry with the gate's report;
@@ -35,7 +35,6 @@ HOME = Path(os.environ.get("LLM_HOME", Path.home() / ".local-llm"))
 EVALS = HOME / "coding" / "evals"
 BAB = EVALS / "bab"
 LAGOM = Path(os.environ.get("LAGOM", Path.home() / "Git" / "lagom"))
-QWEN = "Qwen4-35B-A3B-oQ3e-mtp"
 ATTEMPTS = 3  # per review round, with the gate's report as feedback
 REVIEWS = 2
 SKIP = shutil.ignore_patterns(".git", ".venv", "__pycache__", "node_modules")
@@ -225,20 +224,26 @@ def pi_settings(context: int, run: Path) -> Path:
     folder = run / "agent"
     folder.mkdir(exist_ok=True)
     models = json.loads((HOME / "coding/pi/agent/models.json").read_text())
-    for model in models["providers"]["omlx"]["models"]:
-        model["contextWindow"] = context
+    for provider in models["providers"].values():
+        for model in provider["models"]:
+            model["contextWindow"] = context
     (folder / "models.json").write_text(json.dumps(models))
     shutil.copy(HOME / "coding/pi/agent/settings.json", folder)
     return folder
 
 
-def qwen(prompt: str, ws: Path, run: Path, name: str, context: int) -> tuple[int | None, Usage]:
+def model_id() -> str:
+    """The active model (`kleber model`), which is Pi's default."""
+    settings = json.loads((HOME / "coding/pi/agent/settings.json").read_text())
+    return str(settings["defaultModel"])
+
+
+def pi(prompt: str, ws: Path, run: Path, name: str, context: int) -> tuple[int | None, Usage]:
     sessions = run / "sessions"
     sessions.mkdir(exist_ok=True)
     seen = set(sessions.rglob("*.jsonl"))
     command = [str(HOME / "bin/kleber-pi"), "--agent-dir", str(pi_settings(context, run)),
-               "--session-dir", str(sessions), "--no-mcp",
-               "--model", f"omlx/{QWEN}", "-p", prompt]  # fmt: skip
+               "--session-dir", str(sessions), "--no-mcp", "-p", prompt]  # fmt: skip
     code = execute(confined(command, ws), ws, 900, run / f"{name}.log")
     used = Usage()
     for path in set(sessions.rglob("*.jsonl")) - seen:
@@ -310,8 +315,8 @@ def attempt(task: Task, worker: str, run: Path, context: int) -> dict[str, Any]:
                 prompt += "\n\nAn earlier attempt is already in this folder. Correct it. "
                 prompt += f"What was found:\n\n{feedback}"
             name, begun = f"worker-{len(history) + 1}", time.monotonic()
-            if worker == "qwen":
-                code, used = qwen(prompt, ws, run, name, context)
+            if worker == "local":
+                code, used = pi(prompt, ws, run, name, context)
                 local.add(used)
                 stopped += code is None
             else:
@@ -322,7 +327,7 @@ def attempt(task: Task, worker: str, run: Path, context: int) -> dict[str, Any]:
             history.append("gate ok" if passed else "gate fail")
             if passed:
                 break
-        if not passed or worker != "qwen" or task.suite != "lagom":
+        if not passed or worker != "local" or task.suite != "lagom":
             break
         diff = git(ws, "diff", base)
         text = REVIEW.format(prompt=task.prompt, report=(run / "gate.md").read_text(), diff=diff)
@@ -336,7 +341,8 @@ def attempt(task: Task, worker: str, run: Path, context: int) -> dict[str, Any]:
         feedback = answer["result"]
     result = {
         "task": task.id, "suite": task.suite, "size": task.size, "worker": worker,
-        "context": context if worker == "qwen" else None,
+        "model": model_id() if worker == "local" else worker,
+        "context": context if worker == "local" else None,
         "accepted": accepted(task, ws, run), "gate": passed, "steps": history,
         "stopped_at_limit": stopped, "worker_seconds": round(working),
         "seconds": round(time.monotonic() - started), "local": vars(local), "paid": vars(paid),
@@ -370,7 +376,7 @@ def validate(task: Task, run: Path) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--worker", choices=["qwen", "sonnet"])
+    parser.add_argument("--worker", choices=["local", "sonnet"])
     parser.add_argument("--context", type=int, default=32768, help="the local model's window")
     parser.add_argument("--validate", action="store_true")
     parser.add_argument("--suite", choices=["lagom", "bab"], action="append")

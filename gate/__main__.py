@@ -19,6 +19,7 @@ from pathlib import Path
 import commands
 import measures
 import profiles
+import report
 import results
 from repo import Diff, GateError, checkout, git, is_dirty
 
@@ -152,6 +153,8 @@ def run(args: argparse.Namespace) -> int:
 if __name__ == "__main__":
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(2))  # so that the clean-up runs
     try:
+        if sys.argv[1:2] == ["report"]:
+            sys.exit(report.run(sys.argv[2:]))
         sys.exit(run(arguments(sys.argv[1:])))
     except GateError as error:
         print(f"kleber gate: {error}", file=sys.stderr)

@@ -1,27 +1,27 @@
 #!/bin/sh
 # kleber: everyday commands of the repo Makefile, from any folder.
 # Installed by `make cli` (the repo path is filled in at install time).
-# `gate` runs a script instead of a target, because it works on the current folder.
-# Only a fixed list of targets: destructive ones (nuke, *-uninstall) stay behind `make` inside the repo.
+# `gate`, `report` and `model` run scripts instead of targets: they work on the current folder or
+# take arguments. Only a fixed list: destructive targets stay behind `make` inside the repo.
 REPO="__REPO__"
 
 case "$1" in
-  on|off|status|logs|chat|ask|stats|backup) exec make -s -C "$REPO" "$@" ;;
+  on|off|status|stats) exec make -s -C "$REPO" "$@" ;;
   gate) shift; exec "$REPO/scripts/gate-run.sh" "$@" ;;
+  report) exec "$REPO/scripts/gate-run.sh" "$@" ;;
+  model) shift; exec "$REPO/scripts/model-run.sh" "$@" ;;
   ""|help|-h|--help) status=0 ;;
   *) echo "kleber: unknown command '$1'" >&2; status=2 ;;
 esac
 
 cat <<USAGE
 usage: kleber <command>
-  on       start everything (opens Docker if needed, loads the model)
-  off      stop everything and free the memory
-  status   state of oMLX, the model and Hermes
-  logs     follow the gateway log
-  chat     interactive chat in the terminal
-  ask      one-off question: kleber ask Q="..."
-  stats    memory of the container, oMLX and the system
-  backup   snapshot of ~/.local-llm/hermes
+  on       start the active model's server and load the model
+  off      stop it and free the memory
+  status   state of the server and the model
+  stats    memory of the server and the system
+  model    list the models, or change the active one: kleber model <name>
   gate     check the last commit of the repo in this folder (kleber gate --help)
+  report   how the repo's merged pull requests turned out, as a page (kleber report --help)
 USAGE
 exit $status

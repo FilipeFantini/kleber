@@ -1,0 +1,14 @@
+# One file per model. `kleber model` lists them and `kleber model <name>` changes the active one.
+label = "Qwen4 35B-A3B oQ3e (local)"
+id = "Qwen4-35B-A3B-oQ3e-mtp"         # the id the server lists
+server = "omlx"                       # omlx: started by `kleber on`; external: already running
+base_url = "http://127.0.0.1:8000/v1" # any OpenAI-compatible endpoint
+key_file = "omlx.key"                 # under ~/.local-llm; leave out when the server asks for none
+context = 32768
+max_tokens = 16384
+thinking = "off"
+input = ["text", "image"]
+
+[download]
+repo = "mlx-community/Qwen4-35B-A3B-oQ3e-mtp"
+revision = "95e250a45e26d247056b33964ccea908bc3ac1cf"

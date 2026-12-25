@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Run by the launchd job. Copied to ~/.local-llm/bin/omlx-run by `make omlx-service`.
-# Loopback only: Hermes in Docker Desktop reaches it via host.docker.internal.
-# (VPS phase: switch --host to the Tailscale IP and restrict with an ACL.)
+# Loopback only: nothing outside the Mac reaches the model.
 set -euo pipefail
 L="${LLM_HOME:-$HOME/.local-llm}"
 exec "$L/bin/omlx" serve \

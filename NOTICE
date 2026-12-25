@@ -2,3 +2,6 @@ Kleber
 Copyright 2026 Filipe Fantini
 
 Licensed under the Apache License, Version 2.0; see LICENSE.
+
+The Wilson interval in gate/history.py is ported from Big Agentic Brain
+(https://github.com/enhesa/big-agentic-brain), Apache License, Version 2.0.
